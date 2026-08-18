@@ -1,0 +1,9 @@
+[
+  { "id": "Pre-A1", "label": "Pre-A1", "order": 0 },
+  { "id": "A1", "label": "A1", "order": 1 },
+  { "id": "A2", "label": "A2", "order": 2 },
+  { "id": "B1", "label": "B1", "order": 3 },
+  { "id": "B2", "label": "B2", "order": 4 },
+  { "id": "C1", "label": "C1", "order": 5 },
+  { "id": "C2", "label": "C2", "order": 6 }
+]

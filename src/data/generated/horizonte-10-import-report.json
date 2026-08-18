@@ -1,0 +1,109 @@
+{
+  "generatedAt": "2026-08-17T19:08:51.633Z",
+  "totalItems": 612,
+  "grades": [
+    {
+      "grade": 10,
+      "folder": "data\\lexicon-sources\\horizonte 10",
+      "discoveredFiles": [
+        "data\\lexicon-sources\\horizonte 10\\Horizonte Arbeitsbuch 10.pdf",
+        "data\\lexicon-sources\\horizonte 10\\Horizonte_Lehrbuch 10.pdf"
+      ],
+      "filesProcessed": 2,
+      "contentSources": [
+        "data\\lexicon-sources\\horizonte 10\\Horizonte_Lehrbuch 10.pdf"
+      ],
+      "topics": [
+        {
+          "title": "Vorbilder",
+          "subtopics": [],
+          "items": 0
+        },
+        {
+          "title": "Träume und Wünsche",
+          "subtopics": [],
+          "items": 0
+        },
+        {
+          "title": "Familie",
+          "subtopics": [],
+          "items": 0
+        },
+        {
+          "title": "Geld verdienen und ausgeben",
+          "subtopics": [],
+          "items": 0
+        },
+        {
+          "title": "Reisen",
+          "subtopics": [],
+          "items": 0
+        },
+        {
+          "title": "Freundschaft/Liebe/Beziehungen",
+          "subtopics": [],
+          "items": 0
+        },
+        {
+          "title": "Dreimal Deutsch",
+          "subtopics": [],
+          "items": 0
+        },
+        {
+          "title": "Berufsleben",
+          "subtopics": [],
+          "items": 0
+        },
+        {
+          "title": "Arbeitswelt Hotel",
+          "subtopics": [],
+          "items": 0
+        },
+        {
+          "title": "Gesundheit",
+          "subtopics": [],
+          "items": 0
+        },
+        {
+          "title": "Sprachenlerner und Genies",
+          "subtopics": [],
+          "items": 0
+        },
+        {
+          "title": "Mensch und Meer",
+          "subtopics": [],
+          "items": 0
+        },
+        {
+          "title": "Mach keinen Stress!",
+          "subtopics": [],
+          "items": 0
+        },
+        {
+          "title": "Schweizer Impressionen",
+          "subtopics": [],
+          "items": 0
+        },
+        {
+          "title": "Engagement",
+          "subtopics": [],
+          "items": 0
+        },
+        {
+          "title": "Glück",
+          "subtopics": [],
+          "items": 0
+        },
+        {
+          "title": "Wörterbuch",
+          "subtopics": [],
+          "items": 612
+        }
+      ],
+      "rejectedRecords": 203,
+      "warnings": [
+        "Алфавитный словарь не содержит надёжной постатейной привязки к главам; записи сохранены в теме Wörterbuch без выдуманной классификации."
+      ]
+    }
+  ]
+}

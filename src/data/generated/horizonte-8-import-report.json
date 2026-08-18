@@ -1,0 +1,65 @@
+{
+  "generatedAt": "2026-08-17T19:11:42.778Z",
+  "totalItems": 627,
+  "grades": [
+    {
+      "grade": 8,
+      "folder": "data\\lexicon-sources\\horizonte 8",
+      "discoveredFiles": [
+        "data\\lexicon-sources\\horizonte 8\\Horizonte Arbeitsbuch 8.pdf",
+        "data\\lexicon-sources\\horizonte 8\\Horizonte Lehrbuch 8.pdf",
+        "data\\lexicon-sources\\horizonte 8\\Horizonte_8_klass_lexik_und_grammatik_sbornik_uprazhnenii.pdf"
+      ],
+      "filesProcessed": 3,
+      "contentSources": [
+        "data\\lexicon-sources\\horizonte 8\\Horizonte Lehrbuch 8.pdf"
+      ],
+      "topics": [
+        {
+          "title": "Fitness und Sport",
+          "subtopics": [],
+          "items": 0
+        },
+        {
+          "title": "Austausch",
+          "subtopics": [],
+          "items": 0
+        },
+        {
+          "title": "Unsere Feste",
+          "subtopics": [],
+          "items": 0
+        },
+        {
+          "title": "Berliner Luft",
+          "subtopics": [],
+          "items": 0
+        },
+        {
+          "title": "Welt und Umwelt",
+          "subtopics": [],
+          "items": 0
+        },
+        {
+          "title": "Reisen am Rhein",
+          "subtopics": [],
+          "items": 0
+        },
+        {
+          "title": "Die Abschiedsparty",
+          "subtopics": [],
+          "items": 0
+        },
+        {
+          "title": "Wörterbuch",
+          "subtopics": [],
+          "items": 627
+        }
+      ],
+      "rejectedRecords": 101,
+      "warnings": [
+        "Алфавитный словарь не содержит надёжной постатейной привязки к главам; записи сохранены в теме Wörterbuch без выдуманной классификации."
+      ]
+    }
+  ]
+}

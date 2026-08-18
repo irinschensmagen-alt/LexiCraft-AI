@@ -1,0 +1,45 @@
+import { readFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+
+interface Item {
+  grade: number;
+  german: string;
+  translation: string | null;
+  extractionMethod: 'text-layer' | 'ocr';
+}
+const file = JSON.parse(
+  await readFile(
+    resolve(
+      import.meta.dirname,
+      '../src/data/generated/horizonte.generated.json',
+    ),
+    'utf8',
+  ),
+) as { items: Item[] };
+function reliable(item: Item) {
+  const german = item.german.normalize('NFC');
+  const translation = item.translation?.normalize('NFC') ?? '';
+  return (
+    item.extractionMethod === 'text-layer' &&
+    (german.match(/\(/g)?.length ?? 0) === (german.match(/\)/g)?.length ?? 0) &&
+    !/�|[‚„“”]|\b(der|die|das)\s+\1\b/i.test(german) &&
+    /[А-Яа-яЁё]/.test(translation) &&
+    !/[A-Za-z]|\d+\s*[/|]\s*\d+/.test(translation)
+  );
+}
+console.log(
+  JSON.stringify(
+    [5, 6, 7, 8, 9, 10, 11].map((grade) => {
+      const items = file.items.filter((item) => item.grade === grade);
+      const usable = items.filter(reliable).length;
+      return {
+        grade,
+        total: items.length,
+        usable,
+        needsReview: items.length - usable,
+      };
+    }),
+    null,
+    2,
+  ),
+);

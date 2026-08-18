@@ -1,0 +1,39 @@
+{
+  "reports": [
+    {
+      "sourceFile": "A1_SD1_Wortliste_02.pdf",
+      "sourceId": "goethe-a1",
+      "extractedRows": 725,
+      "acceptedRows": 720,
+      "duplicatesRemoved": 5,
+      "rejectedRows": 237,
+      "warnings": [
+        "Переводы, темы и грамматические признаки не добавлялись: их нет в извлечённом источнике."
+      ]
+    },
+    {
+      "sourceFile": "Goethe-Zertifikat_A2_Wortliste.pdf",
+      "sourceId": "goethe-a2",
+      "extractedRows": 1339,
+      "acceptedRows": 1328,
+      "duplicatesRemoved": 11,
+      "rejectedRows": 594,
+      "warnings": [
+        "Переводы, темы и грамматические признаки не добавлялись: их нет в извлечённом источнике."
+      ]
+    },
+    {
+      "sourceFile": "Goethe-Zertifikat_B1_Wortliste.pdf",
+      "sourceId": "goethe-b1",
+      "extractedRows": 3582,
+      "acceptedRows": 3500,
+      "duplicatesRemoved": 82,
+      "rejectedRows": 1032,
+      "warnings": [
+        "Переводы, темы и грамматические признаки не добавлялись: их нет в извлечённом источнике."
+      ]
+    }
+  ],
+  "totalItems": 5548,
+  "crossSourceDuplicatesRemoved": 0
+}

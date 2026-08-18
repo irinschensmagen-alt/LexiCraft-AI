@@ -1,0 +1,10 @@
+[
+  { "id": "school", "label": "Школа" },
+  { "id": "college", "label": "Колледж" },
+  { "id": "university", "label": "Вуз" },
+  { "id": "adultEducation", "label": "Обучение взрослых" },
+  { "id": "rki", "label": "Русский как иностранный" },
+  { "id": "professionalLanguage", "label": "Профессиональный язык" },
+  { "id": "academicLanguage", "label": "Академический язык" },
+  { "id": "examPreparation", "label": "Подготовка к экзамену" }
+]

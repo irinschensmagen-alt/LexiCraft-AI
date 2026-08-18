@@ -1,0 +1,35 @@
+[
+  {
+    "id": "quizSprint",
+    "name": "Quiz Sprint",
+    "description": "Быстрая последовательность лексических заданий.",
+    "supportedTaskTypes": ["ruToDe", "deToRu", "correctSpelling"],
+    "supportedInteractionModes": ["individual"],
+    "supportsTeams": false,
+    "supportsTimer": true,
+    "supportsAudio": false,
+    "rewardSystem": "points"
+  },
+  {
+    "id": "wordBattle",
+    "name": "Word Battle",
+    "description": "Командная игра с общим счётом.",
+    "supportedTaskTypes": ["ruToDe", "deToRu", "correctSpelling"],
+    "supportedInteractionModes": ["individual", "pair", "team"],
+    "supportsTeams": true,
+    "supportsTimer": true,
+    "supportsAudio": false,
+    "rewardSystem": "teamScore"
+  },
+  {
+    "id": "matchPair",
+    "name": "Match & Pair",
+    "description": "Сопоставление слов и значений.",
+    "supportedTaskTypes": ["match"],
+    "supportedInteractionModes": ["individual", "pair"],
+    "supportsTeams": false,
+    "supportsTimer": false,
+    "supportsAudio": false,
+    "rewardSystem": "stars"
+  }
+]

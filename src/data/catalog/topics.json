@@ -1,0 +1,12 @@
+[
+  { "id": "de-food", "language": "de", "title": "Еда и напитки" },
+  { "id": "de-school", "language": "de", "title": "Школа" },
+  { "id": "ru-dictionary-words", "language": "ru", "title": "Словарные слова" },
+  { "id": "ru-nature", "language": "ru", "title": "Природа" },
+  {
+    "id": "rki-introduction",
+    "language": "rki",
+    "title": "Знакомство и общение"
+  },
+  { "id": "rki-city", "language": "rki", "title": "Город" }
+]

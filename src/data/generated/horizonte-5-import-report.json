@@ -1,0 +1,74 @@
+{
+  "generatedAt": "2026-08-17T19:00:30.536Z",
+  "totalItems": 142,
+  "grades": [
+    {
+      "grade": 5,
+      "folder": "data\\lexicon-sources\\horizonte 5",
+      "discoveredFiles": [
+        "data\\lexicon-sources\\horizonte 5\\Horizonte 5 AB.pdf",
+        "data\\lexicon-sources\\horizonte 5\\Horizonte 5 LB.pdf",
+        "data\\lexicon-sources\\horizonte 5\\Horizonte 5 Книга для учителя.pdf",
+        "data\\lexicon-sources\\horizonte 5\\Немецкий язык. 5кл. (Горизонты) Контролн. задания_Аверин М.М. и др_2013 -21с.pdf",
+        "data\\lexicon-sources\\horizonte 5\\рабочие листы (Arbeitsblätter).pdf"
+      ],
+      "filesProcessed": 5,
+      "contentSources": [
+        "data\\lexicon-sources\\horizonte 5\\Horizonte 5 LB.pdf"
+      ],
+      "topics": [
+        {
+          "title": "Kennenlernen",
+          "subtopics": [
+            "Begrüßen und vorstellen",
+            "Wohnort und Herkunft",
+            "Buchstabieren"
+          ],
+          "items": 16
+        },
+        {
+          "title": "Meine Klasse",
+          "subtopics": [
+            "Zahlen und Telefonnummern",
+            "Personen und Gegenstände",
+            "Vorlieben"
+          ],
+          "items": 25
+        },
+        {
+          "title": "Tiere",
+          "subtopics": ["Haustiere", "Farben", "Tierbeschreibung"],
+          "items": 21
+        },
+        {
+          "title": "Mein Schultag",
+          "subtopics": ["Uhrzeit und Wochentage", "Tagesablauf", "Schule"],
+          "items": 17
+        },
+        {
+          "title": "Hobbys",
+          "subtopics": [
+            "Freizeitaktivitäten",
+            "Treffen vereinbaren",
+            "Fähigkeiten"
+          ],
+          "items": 17
+        },
+        {
+          "title": "Meine Familie",
+          "subtopics": ["Familienmitglieder", "Berufe", "Bildbeschreibung"],
+          "items": 25
+        },
+        {
+          "title": "Was kostet das?",
+          "subtopics": ["Preise", "Einkaufen", "Vorlieben"],
+          "items": 21
+        }
+      ],
+      "rejectedRecords": 23,
+      "warnings": [
+        "Лексика связана с главой по ссылке глава/страница в словаре учебника."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "generatedAt": "2026-08-17T19:12:09.991Z",
+  "totalItems": 680,
+  "grades": [
+    {
+      "grade": 7,
+      "folder": "data\\lexicon-sources\\horizonte 7",
+      "discoveredFiles": [
+        "data\\lexicon-sources\\horizonte 7\\Horizonte_Arbeitsbuch_7_klass.pdf",
+        "data\\lexicon-sources\\horizonte 7\\Horizonte_Lehrbuch_7_klass.pdf"
+      ],
+      "filesProcessed": 2,
+      "contentSources": [
+        "data\\lexicon-sources\\horizonte 7\\Horizonte_Lehrbuch_7_klass.pdf"
+      ],
+      "topics": [
+        {
+          "title": "Wie war's in den Ferien?",
+          "subtopics": ["Ferienerlebnisse", "Wetter", "Vergangenheit"],
+          "items": 0
+        },
+        {
+          "title": "Meine Pläne",
+          "subtopics": ["Hoffnungen und Wünsche", "Berufe", "Pläne"],
+          "items": 0
+        },
+        {
+          "title": "Freundschaft",
+          "subtopics": ["Eigenschaften", "Hilfe", "Komplimente"],
+          "items": 0
+        },
+        {
+          "title": "Bilder und Töne",
+          "subtopics": [
+            "Elektronische Medien",
+            "Erlaubnis und Verbot",
+            "Anweisungen"
+          ],
+          "items": 0
+        },
+        {
+          "title": "Zusammenleben",
+          "subtopics": ["Gefühle", "Schule", "Regeln und Kompromisse"],
+          "items": 0
+        },
+        {
+          "title": "Das gefällt mir",
+          "subtopics": [
+            "Mode und Design",
+            "Kleidung kaufen",
+            "Personenbeschreibung"
+          ],
+          "items": 0
+        },
+        {
+          "title": "Mehr über mich",
+          "subtopics": ["Personenbeschreibung", "Datum", "Schulzeit"],
+          "items": 0
+        },
+        {
+          "title": "Wörterbuch",
+          "subtopics": [],
+          "items": 680
+        }
+      ],
+      "rejectedRecords": 71,
+      "warnings": [
+        "Алфавитный словарь не содержит надёжной постатейной привязки к главам; записи сохранены в теме Wörterbuch без выдуманной классификации."
+      ]
+    }
+  ]
+}

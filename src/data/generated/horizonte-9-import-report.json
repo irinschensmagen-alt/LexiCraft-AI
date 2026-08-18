@@ -1,0 +1,117 @@
+{
+  "generatedAt": "2026-08-17T19:13:26.005Z",
+  "totalItems": 129,
+  "grades": [
+    {
+      "grade": 9,
+      "folder": "data\\lexicon-sources\\horizonte 9",
+      "discoveredFiles": [
+        "data\\lexicon-sources\\horizonte 9\\Horiyonte_Übungsheft_mit_Prüfungsvorbereirung.pdf",
+        "data\\lexicon-sources\\horizonte 9\\Horizonte Audio 9\\horizonte_9_klass_CD_KB\\01 -  - Название учебника.mp3",
+        "data\\lexicon-sources\\horizonte 9\\Horizonte Audio 9\\horizonte_9_klass_CD_KB\\02 - Глава 2. Wohnen - Задание 1a-Лексическое упражнение.mp3",
+        "data\\lexicon-sources\\horizonte 9\\Horizonte Audio 9\\horizonte_9_klass_CD_KB\\03 - Глава 2. Wohnen - Задание 1b - Текст 1.mp3",
+        "data\\lexicon-sources\\horizonte 9\\Horizonte Audio 9\\horizonte_9_klass_CD_KB\\04 - Глава 2. Wohnen - Задание 1b - Текст 2.mp3",
+        "data\\lexicon-sources\\horizonte 9\\Horizonte Audio 9\\horizonte_9_klass_CD_KB\\05 - Глава 2. Wohnen - Задание 1b - Текст 3.mp3",
+        "data\\lexicon-sources\\horizonte 9\\Horizonte Audio 9\\horizonte_9_klass_CD_KB\\06 - Глава 2. Wohnen - Задание 1b - Текст 4.mp3",
+        "data\\lexicon-sources\\horizonte 9\\Horizonte Audio 9\\horizonte_9_klass_CD_KB\\07 - Глава 3. Zukunft - Задание 2 – Высказывания о события в будущем.mp3",
+        "data\\lexicon-sources\\horizonte 9\\Horizonte Audio 9\\horizonte_9_klass_CD_KB\\08 - Глава 3. Zukunft - Задание 5 – Лексическое упражнение.mp3",
+        "data\\lexicon-sources\\horizonte 9\\Horizonte Audio 9\\horizonte_9_klass_CD_KB\\09 - Глава 4. Essen - Задание 1b – Описание картины.mp3",
+        "data\\lexicon-sources\\horizonte 9\\Horizonte Audio 9\\horizonte_9_klass_CD_KB\\10 - Глава 4. Essen - Задание 5b — Подростки заказывают еду в кафе.mp3",
+        "data\\lexicon-sources\\horizonte 9\\Horizonte Audio 9\\horizonte_9_klass_CD_KB\\11 - Глава 4. Essen - Задание 6 –  Подростки жалуются на обслуживание в кафе.mp3",
+        "data\\lexicon-sources\\horizonte 9\\Horizonte Audio 9\\horizonte_9_klass_CD_KB\\12 - Глава 5. Gute Besserung! - Задание 1 - Диалоги у кабинета врача.mp3",
+        "data\\lexicon-sources\\horizonte 9\\Horizonte Audio 9\\horizonte_9_klass_CD_KB\\13 - Глава 5. Gute Besserung! - Задание 3 - Марко записывается по телефону на прием.. .mp3",
+        "data\\lexicon-sources\\horizonte 9\\Horizonte Audio 9\\horizonte_9_klass_CD_KB\\14 - Глава 5. Gute Besserung! - Задание 4a – Марко на приёме у врача.mp3",
+        "data\\lexicon-sources\\horizonte 9\\Horizonte Audio 9\\horizonte_9_klass_CD_KB\\15 - Глава 6. Die Politik und ich - Задание 4c – Иво Бальхаус об избирательном праве.mp3",
+        "data\\lexicon-sources\\horizonte 9\\Horizonte Audio 9\\horizonte_9_klass_CD_KB\\16 - Глава 6. Die Politik und ich - Задание 4c – Анна-Лена Шеллер об избирательном праве.mp3",
+        "data\\lexicon-sources\\horizonte 9\\Horizonte Audio 9\\horizonte_9_klass_CD_KB\\17 - Глава 6. Die Politik und ich - Задание 4c – Фелиситас Ристер об избирательном праве.mp3",
+        "data\\lexicon-sources\\horizonte 9\\Horizonte Audio 9\\horizonte_9_klass_CD_KB\\18 - Глава 6. Die Politik und ich - Задание 4c – Хюсейн Янарзёнмец об избирательном праве.mp3",
+        "data\\lexicon-sources\\horizonte 9\\Horizonte Audio 9\\horizonte_9_klass_CD_KB\\19 - Глава 7. Planet Erde - Задание 4c - Teil 1 .mp3",
+        "data\\lexicon-sources\\horizonte 9\\Horizonte Audio 9\\horizonte_9_klass_CD_KB\\20 - Глава 7. Planet Erde - Задание 4c - Teil 2 .mp3",
+        "data\\lexicon-sources\\horizonte 9\\Horizonte Audio 9\\horizonte_9_klass_CD_KB\\21 - Глава 7. Planet Erde - Задание 5 - – Звуки природы.mp3",
+        "data\\lexicon-sources\\horizonte 9\\Horizonte Audio 9\\horizonte_9_klass_CD_KB\\22 - Глава 8. Schönheit - Задание 1 — Себастиан говорит о красоте.mp3",
+        "data\\lexicon-sources\\horizonte 9\\Horizonte Audio 9\\horizonte_9_klass_CD_KB\\23 - Глава 8. Schönheit - Задание 1 — Анна-Мария говорит о красоте.mp3",
+        "data\\lexicon-sources\\horizonte 9\\Horizonte Audio 9\\horizonte_9_klass_CD_KB\\24 - Глава 8. Schönheit - Задание 6 – Друзья выбирают одежду в магазине.mp3",
+        "data\\lexicon-sources\\horizonte 9\\Horizonte Audio 9\\horizonte_9_klass_CD_KB\\25 - Глава 9. Spaß haben - Задание 2 — Подросток рассказывает о скалолазании.mp3",
+        "data\\lexicon-sources\\horizonte 9\\Horizonte Audio 9\\horizonte_9_klass_CD_KB\\26 - Глава 9. Spaß haben - Задание 4 — Друзья спорят .mp3",
+        "data\\lexicon-sources\\horizonte 9\\Horizonte Audio 9\\horizonte_9_klass_CD_KB\\27 - Глава 9. Spaß haben - Задание 5a – Песня „Sonntag“ (отрывок).mp3",
+        "data\\lexicon-sources\\horizonte 9\\Horizonte Audio 9\\horizonte_9_klass_CD_KB\\28 - Глава 9. Spaß haben - Задание 5a – Песня „Sonntag“ .mp3",
+        "data\\lexicon-sources\\horizonte 9\\Horizonte Audio 9\\horizonte_9_klass_CD_KB\\29 - Глава 10. Technik - Задание 1 – Звуки роботов.mp3",
+        "data\\lexicon-sources\\horizonte 9\\Horizonte Audio 9\\horizonte_9_klass_CD_KB\\30 - Глава 11. Mauer – Grenze – Grünes Band - Задание 3 – Подростки отвечают на вопросы  .mp3",
+        "data\\lexicon-sources\\horizonte 9\\horizonte_Arbeitsbuch 9.pdf",
+        "data\\lexicon-sources\\horizonte 9\\horizonte_Lehrbuch 9.pdf",
+        "data\\lexicon-sources\\horizonte 9\\horizonte_Lehrerhanbuch 9.pdf",
+        "data\\lexicon-sources\\horizonte 9\\horizonte_Testheft 9.pdf"
+      ],
+      "filesProcessed": 35,
+      "contentSources": [
+        "data\\lexicon-sources\\horizonte 9\\horizonte_Lehrbuch 9.pdf"
+      ],
+      "topics": [
+        {
+          "title": "Beruf",
+          "subtopics": [],
+          "items": 0
+        },
+        {
+          "title": "Wohnen",
+          "subtopics": [],
+          "items": 0
+        },
+        {
+          "title": "Zukunft",
+          "subtopics": [],
+          "items": 0
+        },
+        {
+          "title": "Essen",
+          "subtopics": [],
+          "items": 0
+        },
+        {
+          "title": "Gute Besserung!",
+          "subtopics": [],
+          "items": 0
+        },
+        {
+          "title": "Die Politik und ich",
+          "subtopics": [],
+          "items": 0
+        },
+        {
+          "title": "Planet Erde",
+          "subtopics": [],
+          "items": 0
+        },
+        {
+          "title": "Schönheit",
+          "subtopics": [],
+          "items": 0
+        },
+        {
+          "title": "Spaß haben",
+          "subtopics": [],
+          "items": 0
+        },
+        {
+          "title": "Technik",
+          "subtopics": [],
+          "items": 0
+        },
+        {
+          "title": "Grünes Band Deutschland",
+          "subtopics": [],
+          "items": 0
+        },
+        {
+          "title": "Wörterbuch",
+          "subtopics": [],
+          "items": 129
+        }
+      ],
+      "rejectedRecords": 243,
+      "warnings": [
+        "Алфавитный словарь не содержит надёжной постатейной привязки к главам; записи сохранены в теме Wörterbuch без выдуманной классификации."
+      ]
+    }
+  ]
+}

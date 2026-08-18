@@ -1,0 +1,89 @@
+{
+  "generatedAt": "2026-08-17T19:13:31.835Z",
+  "totalItems": 245,
+  "grades": [
+    {
+      "grade": 11,
+      "folder": "data\\lexicon-sources\\horizonte 11",
+      "discoveredFiles": [
+        "data\\lexicon-sources\\horizonte 11\\Horizonte Arbeitsbuch Übungsbuch 11.pdf",
+        "data\\lexicon-sources\\horizonte 11\\Horizonte_Lehrbuch 11.pdf"
+      ],
+      "filesProcessed": 2,
+      "contentSources": [
+        "data\\lexicon-sources\\horizonte 11\\Horizonte_Lehrbuch 11.pdf"
+      ],
+      "topics": [
+        {
+          "title": "Gemeinsam leben",
+          "subtopics": [],
+          "items": 0
+        },
+        {
+          "title": "Kreativität",
+          "subtopics": [],
+          "items": 0
+        },
+        {
+          "title": "Forschungsland Deutschland",
+          "subtopics": [],
+          "items": 0
+        },
+        {
+          "title": "(Hoch)Schule",
+          "subtopics": [],
+          "items": 0
+        },
+        {
+          "title": "Kunst",
+          "subtopics": [],
+          "items": 0
+        },
+        {
+          "title": "Helfen",
+          "subtopics": [],
+          "items": 0
+        },
+        {
+          "title": "Zukunft der Arbeitswelt",
+          "subtopics": [],
+          "items": 0
+        },
+        {
+          "title": "Medien",
+          "subtopics": [],
+          "items": 0
+        },
+        {
+          "title": "Sprachwelten",
+          "subtopics": [],
+          "items": 0
+        },
+        {
+          "title": "Reisen",
+          "subtopics": [],
+          "items": 1
+        },
+        {
+          "title": "Geschäftsideen",
+          "subtopics": [],
+          "items": 0
+        },
+        {
+          "title": "Stadtleben – Landleben",
+          "subtopics": [],
+          "items": 0
+        },
+        {
+          "title": "Wörterbuch",
+          "subtopics": [],
+          "items": 244
+        }
+      ],
+      "rejectedRecords": 338,
+      "warnings": [
+        "Алфавитный словарь не содержит надёжной постатейной привязки к главам; записи сохранены в теме Wörterbuch без выдуманной классификации."
+      ]
+    }
+  ]
+}
