@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-08-17T19:16:43.995Z",
-  "totalItems": 2515,
+  "generatedAt": "2026-08-18T06:18:19.936Z",
+  "totalItems": 2466,
   "grades": [
     {
       "grade": 5,
@@ -9,8 +9,8 @@
         "data\\lexicon-sources\\horizonte 5\\Horizonte 5 AB.pdf",
         "data\\lexicon-sources\\horizonte 5\\Horizonte 5 LB.pdf",
         "data\\lexicon-sources\\horizonte 5\\Horizonte 5 Книга для учителя.pdf",
-        "data\\lexicon-sources\\horizonte 5\\Немецкий язык. 5кл. (Горизонты) Контролн. задания_Аверин М.М. и др_2013 -21с.pdf",
-        "data\\lexicon-sources\\horizonte 5\\рабочие листы (Arbeitsblätter).pdf"
+        "data\\lexicon-sources\\horizonte 5\\Horizonte Немецкий язык. 5кл. (Горизонты) Контролн. задания_Аверин М.М. и др_2013 -21с.pdf",
+        "data\\lexicon-sources\\horizonte 5\\Horizonte рабочие листы (Arbeitsblätter).pdf"
       ],
       "filesProcessed": 5,
       "contentSources": [
@@ -19,53 +19,46 @@
       "topics": [
         {
           "title": "Kennenlernen",
-          "subtopics": [
-            "Begrüßen und vorstellen",
-            "Wohnort und Herkunft",
-            "Buchstabieren"
-          ],
-          "items": 16
+          "subtopics": [],
+          "items": 14
         },
         {
           "title": "Meine Klasse",
-          "subtopics": [
-            "Zahlen und Telefonnummern",
-            "Personen und Gegenstände",
-            "Vorlieben"
-          ],
-          "items": 25
-        },
-        {
-          "title": "Tiere",
-          "subtopics": ["Haustiere", "Farben", "Tierbeschreibung"],
+          "subtopics": [],
           "items": 21
         },
         {
+          "title": "Tiere",
+          "subtopics": [],
+          "items": 19
+        },
+        {
           "title": "Mein Schultag",
-          "subtopics": ["Uhrzeit und Wochentage", "Tagesablauf", "Schule"],
-          "items": 17
+          "subtopics": [],
+          "items": 14
         },
         {
           "title": "Hobbys",
-          "subtopics": [
-            "Freizeitaktivitäten",
-            "Treffen vereinbaren",
-            "Fähigkeiten"
-          ],
+          "subtopics": [],
           "items": 17
         },
         {
           "title": "Meine Familie",
-          "subtopics": ["Familienmitglieder", "Berufe", "Bildbeschreibung"],
-          "items": 25
+          "subtopics": [],
+          "items": 21
         },
         {
           "title": "Was kostet das?",
-          "subtopics": ["Preise", "Einkaufen", "Vorlieben"],
-          "items": 21
+          "subtopics": [],
+          "items": 17
+        },
+        {
+          "title": "Wörterbuch",
+          "subtopics": [],
+          "items": 0
         }
       ],
-      "rejectedRecords": 23,
+      "rejectedRecords": 103,
       "warnings": [
         "Лексика связана с главой по ссылке глава/страница в словаре учебника."
       ]
@@ -239,45 +232,46 @@
       "topics": [
         {
           "title": "Mein Zuhause",
-          "subtopics": ["Gefühle", "Mein Zimmer", "Tätigkeiten zu Hause"],
-          "items": 12
+          "subtopics": [],
+          "items": 31
         },
         {
           "title": "Das schmeckt gut",
-          "subtopics": ["Mahlzeiten", "Spezialitäten", "Am Imbiss"],
-          "items": 10
+          "subtopics": [],
+          "items": 29
         },
         {
           "title": "Meine Freizeit",
-          "subtopics": [
-            "Freizeitaktivitäten",
-            "Noten und Ferien",
-            "Freizeit planen"
-          ],
-          "items": 10
+          "subtopics": [],
+          "items": 25
         },
         {
           "title": "Das sieht gut aus",
-          "subtopics": ["Körper", "Kleidung und Mode", "Personenbeschreibung"],
-          "items": 10
+          "subtopics": [],
+          "items": 19
         },
         {
           "title": "Partys",
-          "subtopics": ["Einladung", "Glückwünsche", "Partyplanung"],
-          "items": 16
+          "subtopics": [],
+          "items": 24
         },
         {
           "title": "Meine Stadt",
-          "subtopics": ["Stadt", "Schulweg", "Wegbeschreibung"],
-          "items": 12
+          "subtopics": [],
+          "items": 23
         },
         {
           "title": "Ferien",
-          "subtopics": ["Reiseplanung", "Ferienpläne", "Ferienpostkarte"],
-          "items": 10
+          "subtopics": [],
+          "items": 27
+        },
+        {
+          "title": "Wörterbuch",
+          "subtopics": [],
+          "items": 0
         }
       ],
-      "rejectedRecords": 17,
+      "rejectedRecords": 188,
       "warnings": [
         "Лексика связана с главой по ссылке глава/страница в словаре учебника."
       ]
@@ -296,54 +290,46 @@
       "topics": [
         {
           "title": "Wie war's in den Ferien?",
-          "subtopics": ["Ferienerlebnisse", "Wetter", "Vergangenheit"],
-          "items": 0
+          "subtopics": [],
+          "items": 20
         },
         {
           "title": "Meine Pläne",
-          "subtopics": ["Hoffnungen und Wünsche", "Berufe", "Pläne"],
-          "items": 0
+          "subtopics": [],
+          "items": 25
         },
         {
           "title": "Freundschaft",
-          "subtopics": ["Eigenschaften", "Hilfe", "Komplimente"],
-          "items": 0
+          "subtopics": [],
+          "items": 33
         },
         {
           "title": "Bilder und Töne",
-          "subtopics": [
-            "Elektronische Medien",
-            "Erlaubnis und Verbot",
-            "Anweisungen"
-          ],
-          "items": 0
+          "subtopics": [],
+          "items": 40
         },
         {
           "title": "Zusammenleben",
-          "subtopics": ["Gefühle", "Schule", "Regeln und Kompromisse"],
-          "items": 0
+          "subtopics": [],
+          "items": 39
         },
         {
           "title": "Das gefällt mir",
-          "subtopics": [
-            "Mode und Design",
-            "Kleidung kaufen",
-            "Personenbeschreibung"
-          ],
-          "items": 0
+          "subtopics": [],
+          "items": 20
         },
         {
           "title": "Mehr über mich",
-          "subtopics": ["Personenbeschreibung", "Datum", "Schulzeit"],
-          "items": 0
+          "subtopics": [],
+          "items": 80
         },
         {
           "title": "Wörterbuch",
           "subtopics": [],
-          "items": 680
+          "items": 0
         }
       ],
-      "rejectedRecords": 71,
+      "rejectedRecords": 93,
       "warnings": [
         "Алфавитный словарь не содержит надёжной постатейной привязки к главам; записи сохранены в теме Wörterbuch без выдуманной классификации."
       ]
@@ -364,45 +350,45 @@
         {
           "title": "Fitness und Sport",
           "subtopics": [],
-          "items": 0
+          "items": 20
         },
         {
           "title": "Austausch",
           "subtopics": [],
-          "items": 0
+          "items": 20
         },
         {
           "title": "Unsere Feste",
           "subtopics": [],
-          "items": 0
+          "items": 25
         },
         {
           "title": "Berliner Luft",
           "subtopics": [],
-          "items": 0
+          "items": 30
         },
         {
           "title": "Welt und Umwelt",
           "subtopics": [],
-          "items": 0
+          "items": 50
         },
         {
           "title": "Reisen am Rhein",
           "subtopics": [],
-          "items": 0
+          "items": 44
         },
         {
           "title": "Die Abschiedsparty",
           "subtopics": [],
-          "items": 0
+          "items": 36
         },
         {
           "title": "Wörterbuch",
           "subtopics": [],
-          "items": 627
+          "items": 0
         }
       ],
-      "rejectedRecords": 101,
+      "rejectedRecords": 130,
       "warnings": [
         "Алфавитный словарь не содержит надёжной постатейной привязки к главам; записи сохранены в теме Wörterbuch без выдуманной классификации."
       ]
@@ -455,65 +441,65 @@
         {
           "title": "Beruf",
           "subtopics": [],
-          "items": 0
+          "items": 23
         },
         {
           "title": "Wohnen",
           "subtopics": [],
-          "items": 0
+          "items": 20
         },
         {
           "title": "Zukunft",
           "subtopics": [],
-          "items": 0
+          "items": 20
         },
         {
           "title": "Essen",
           "subtopics": [],
-          "items": 0
+          "items": 24
         },
         {
           "title": "Gute Besserung!",
           "subtopics": [],
-          "items": 0
+          "items": 20
         },
         {
           "title": "Die Politik und ich",
           "subtopics": [],
-          "items": 0
+          "items": 28
         },
         {
           "title": "Planet Erde",
           "subtopics": [],
-          "items": 0
+          "items": 27
         },
         {
           "title": "Schönheit",
           "subtopics": [],
-          "items": 0
+          "items": 20
         },
         {
           "title": "Spaß haben",
           "subtopics": [],
-          "items": 0
+          "items": 20
         },
         {
           "title": "Technik",
           "subtopics": [],
-          "items": 0
+          "items": 23
         },
         {
           "title": "Grünes Band Deutschland",
           "subtopics": [],
-          "items": 0
+          "items": 83
         },
         {
           "title": "Wörterbuch",
           "subtopics": [],
-          "items": 129
+          "items": 0
         }
       ],
-      "rejectedRecords": 243,
+      "rejectedRecords": 230,
       "warnings": [
         "Алфавитный словарь не содержит надёжной постатейной привязки к главам; записи сохранены в теме Wörterbuch без выдуманной классификации."
       ]
@@ -533,90 +519,90 @@
         {
           "title": "Vorbilder",
           "subtopics": [],
-          "items": 0
+          "items": 20
         },
         {
           "title": "Träume und Wünsche",
           "subtopics": [],
-          "items": 0
+          "items": 20
         },
         {
           "title": "Familie",
           "subtopics": [],
-          "items": 0
+          "items": 20
         },
         {
           "title": "Geld verdienen und ausgeben",
           "subtopics": [],
-          "items": 0
+          "items": 20
         },
         {
           "title": "Reisen",
           "subtopics": [],
-          "items": 0
+          "items": 20
         },
         {
           "title": "Freundschaft/Liebe/Beziehungen",
           "subtopics": [],
-          "items": 0
+          "items": 20
         },
         {
           "title": "Dreimal Deutsch",
           "subtopics": [],
-          "items": 0
+          "items": 20
         },
         {
           "title": "Berufsleben",
           "subtopics": [],
-          "items": 0
+          "items": 20
         },
         {
           "title": "Arbeitswelt Hotel",
           "subtopics": [],
-          "items": 0
+          "items": 20
         },
         {
           "title": "Gesundheit",
           "subtopics": [],
-          "items": 0
+          "items": 20
         },
         {
           "title": "Sprachenlerner und Genies",
           "subtopics": [],
-          "items": 0
+          "items": 20
         },
         {
           "title": "Mensch und Meer",
           "subtopics": [],
-          "items": 0
+          "items": 20
         },
         {
           "title": "Mach keinen Stress!",
           "subtopics": [],
-          "items": 0
+          "items": 20
         },
         {
           "title": "Schweizer Impressionen",
           "subtopics": [],
-          "items": 0
+          "items": 20
         },
         {
           "title": "Engagement",
           "subtopics": [],
-          "items": 0
+          "items": 20
         },
         {
           "title": "Glück",
           "subtopics": [],
-          "items": 0
+          "items": 20
         },
         {
           "title": "Wörterbuch",
           "subtopics": [],
-          "items": 612
+          "items": 0
         }
       ],
-      "rejectedRecords": 203,
+      "rejectedRecords": 205,
       "warnings": [
         "Алфавитный словарь не содержит надёжной постатейной привязки к главам; записи сохранены в теме Wörterbuch без выдуманной классификации."
       ]
@@ -636,70 +622,75 @@
         {
           "title": "Gemeinsam leben",
           "subtopics": [],
-          "items": 0
+          "items": 20
         },
         {
           "title": "Kreativität",
           "subtopics": [],
-          "items": 0
+          "items": 20
         },
         {
           "title": "Forschungsland Deutschland",
           "subtopics": [],
-          "items": 0
+          "items": 20
         },
         {
           "title": "(Hoch)Schule",
           "subtopics": [],
-          "items": 0
+          "items": 20
         },
         {
           "title": "Kunst",
           "subtopics": [],
-          "items": 0
+          "items": 20
         },
         {
           "title": "Helfen",
           "subtopics": [],
-          "items": 0
+          "items": 20
         },
         {
           "title": "Zukunft der Arbeitswelt",
           "subtopics": [],
-          "items": 0
+          "items": 20
+        },
+        {
+          "title": "Sport",
+          "subtopics": [],
+          "items": 25
         },
         {
           "title": "Medien",
           "subtopics": [],
-          "items": 0
+          "items": 20
         },
         {
-          "title": "Sprachwelten",
+          "title": "Sprache differenziert",
           "subtopics": [],
-          "items": 0
+          "items": 20
         },
         {
-          "title": "Reisen",
+          "title": "Besondere Orte",
           "subtopics": [],
-          "items": 0
+          "items": 20
         },
         {
-          "title": "Geschäftsideen",
+          "title": "Unternehmen",
           "subtopics": [],
-          "items": 0
+          "items": 20
         },
         {
           "title": "Stadtleben – Landleben",
           "subtopics": [],
-          "items": 0
+          "items": 25
         },
         {
           "title": "Wörterbuch",
           "subtopics": [],
-          "items": 245
+          "items": 0
         }
       ],
-      "rejectedRecords": 338,
+      "rejectedRecords": 442,
       "warnings": [
         "Алфавитный словарь не содержит надёжной постатейной привязки к главам; записи сохранены в теме Wörterbuch без выдуманной классификации."
       ]

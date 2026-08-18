@@ -3,6 +3,7 @@ import * as XLSX from 'xlsx';
 import type { SchoolClass } from '../../domain/classroom/classroom.types';
 import {
   getClasses,
+  deleteClass,
   parseStudents,
   saveClass,
 } from '../../services/classroom-repository';
@@ -51,6 +52,30 @@ export function ClassroomManager() {
       addStudents(rows.map((row) => row.slice(0, 4).join(';')).join('\n'));
     } else addStudents(await file.text());
   }
+  function renameActive() {
+    if (!active) return;
+    const next = window.prompt('Название класса', active.title)?.trim();
+    if (next) saveClass({ ...active, title: next });
+  }
+  function removeActive() {
+    if (!active || !window.confirm(`Удалить класс «${active.title}» и его список учеников?`)) return;
+    deleteClass(active.id);
+    setActiveId(null);
+  }
+  function editStudent(studentId: string) {
+    if (!active) return;
+    const student = active.students.find((entry) => entry.id === studentId);
+    if (!student) return;
+    const value = window.prompt('Фамилия; Имя; Отчество; Email', `${student.surname}; ${student.name}; ${student.patronymic ?? ''}; ${student.email ?? ''}`);
+    if (!value) return;
+    const [parsed] = parseStudents(value);
+    if (!parsed) return;
+    saveClass({ ...active, students: active.students.map((entry) => entry.id === studentId ? { ...parsed, id: student.id, code: student.code } : entry) });
+  }
+  function removeStudent(studentId: string) {
+    if (!active || !window.confirm('Удалить ученика из класса?')) return;
+    saveClass({ ...active, students: active.students.filter((entry) => entry.id !== studentId) });
+  }
   return (
     <section className="results-screen">
       <div className="step-title">
@@ -78,9 +103,9 @@ export function ClassroomManager() {
             value={grade}
             onChange={(event) => setGrade(Number(event.target.value))}
           >
-            {Array.from({ length: 11 }, (_, index) => (
-              <option key={index + 1} value={index + 1}>
-                {index + 1} класс
+            {Array.from({ length: 10 }, (_, index) => (
+              <option key={index + 2} value={index + 2}>
+                {index + 2} класс
               </option>
             ))}
           </select>
@@ -105,6 +130,7 @@ export function ClassroomManager() {
         {active ? (
           <section className="settings-card">
             <h2>{active.title}: добавить учеников</h2>
+            <div className="modal-actions"><button type="button" onClick={renameActive}>Изменить класс</button><button type="button" onClick={removeActive}>Удалить класс</button></div>
             <p>Одна строка: Фамилия; Имя; Отчество; Email</p>
             <textarea
               rows={7}
@@ -133,8 +159,9 @@ export function ClassroomManager() {
             <ul>
               {active.students.map((student) => (
                 <li key={student.id}>
-                  {student.surname} {student.name} {student.patronymic ?? ''} ·
-                  код {student.code}
+                  <span>{student.surname} {student.name} {student.patronymic ?? ''} · код {student.code}</span>
+                  <button type="button" onClick={() => editStudent(student.id)}>Изменить</button>
+                  <button type="button" onClick={() => removeStudent(student.id)}>Удалить</button>
                 </li>
               ))}
             </ul>

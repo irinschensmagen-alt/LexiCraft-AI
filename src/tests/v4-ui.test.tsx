@@ -2,6 +2,8 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { App } from '../app/App';
 import { ACTIVE_BRAND } from '../shared/branding/brand-config';
+import horizonteReport from '../data/generated/horizonte-import-report.json';
+import wunderkinderReport from '../data/generated/wunderkinder-import-report.json';
 
 describe('German school teacher UI', () => {
   it('shows only German school scope and no grammar/RKI choices', () => {
@@ -38,8 +40,62 @@ describe('German school teacher UI', () => {
     );
   });
 
+  it('shows source-derived Wunderkinder topics for grades 2, 5 and 9', () => {
+    render(<App />);
+    const grade = screen.getByLabelText('Класс');
+    const topic = screen.getByLabelText('Тематическая область');
+    expect(within(topic).getByRole('option', { name: 'Das sind wir!' })).toBeInTheDocument();
+    fireEvent.change(grade, { target: { value: '5' } });
+    expect(within(topic).getByRole('option', { name: 'Stadt – Land – Fluss' })).toBeInTheDocument();
+    expect(within(topic).queryByRole('option', { name: 'Das sind wir!' })).not.toBeInTheDocument();
+    fireEvent.change(grade, { target: { value: '9' } });
+    expect(within(topic).getByRole('option', { name: 'Willkommen in Berlin' })).toBeInTheDocument();
+  });
+
+  it('shows grade-specific Horizonte topics for grades 7, 8 and 9', () => {
+    render(<App />);
+    fireEvent.change(screen.getByLabelText('Траектория'), {
+      target: { value: 'de_second_foreign' },
+    });
+    const grade = screen.getByLabelText('Класс');
+    const topic = screen.getByLabelText('Тематическая область');
+    fireEvent.change(grade, { target: { value: '7' } });
+    expect(within(topic).getByRole('option', { name: "Wie war's in den Ferien?" })).toBeInTheDocument();
+    expect(document.querySelectorAll('.word-card input:not(:disabled)').length).toBeGreaterThan(0);
+    fireEvent.change(grade, { target: { value: '8' } });
+    expect(within(topic).getByRole('option', { name: 'Fitness und Sport' })).toBeInTheDocument();
+    expect(document.querySelectorAll('.word-card input:not(:disabled)').length).toBeGreaterThan(0);
+    fireEvent.change(grade, { target: { value: '9' } });
+    expect(within(topic).getByRole('option', { name: 'Beruf' })).toBeInTheDocument();
+    expect(document.querySelectorAll('.word-card input:not(:disabled)').length).toBeGreaterThan(0);
+  });
+
+  it('renders source topics and topic-bound vocabulary for every supported class', () => {
+    render(<App />);
+    const track = screen.getByLabelText('Траектория');
+    const grade = screen.getByLabelText('Класс');
+    const checkTrack = (trackId: string, report: { grades: Array<{ grade: number; topics: Array<{ title: string }> }> }) => {
+      fireEvent.change(track, { target: { value: trackId } });
+      for (const gradeReport of report.grades) {
+        fireEvent.change(grade, { target: { value: String(gradeReport.grade) } });
+        const topic = screen.getByLabelText('Тематическая область') as HTMLSelectElement;
+        const options = within(topic).getAllByRole('option') as HTMLOptionElement[];
+        expect(options.map((option) => option.textContent)).toEqual(gradeReport.topics.filter((entry) => entry.title !== 'Wörterbuch').map((entry) => entry.title));
+        for (const option of [options[0], options.at(-1)]) {
+          fireEvent.change(topic, { target: { value: option!.value } });
+          expect(document.querySelectorAll('.word-card input:not(:disabled)').length, `${trackId} ${gradeReport.grade}: ${option!.textContent}`).toBeGreaterThan(0);
+        }
+      }
+    };
+    checkTrack('de_first_foreign', wunderkinderReport);
+    checkTrack('de_second_foreign', horizonteReport);
+  });
+
   it('requires vocabulary and then shows three runnable control formats', () => {
     render(<App />);
+    fireEvent.change(screen.getByLabelText('Коллекция'), {
+      target: { value: 'lexicraft' },
+    });
     const proceed = screen.getByRole('button', { name: /Перейти к контролю/ });
     expect(proceed).toBeDisabled();
     fireEvent.click(screen.getByRole('button', { name: 'Выбрать всё' }));

@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-08-17T19:13:26.005Z",
-  "totalItems": 129,
+  "generatedAt": "2026-08-18T06:51:21.507Z",
+  "totalItems": 674,
   "grades": [
     {
       "grade": 9,
@@ -105,10 +105,10 @@
         {
           "title": "Wörterbuch",
           "subtopics": [],
-          "items": 129
+          "items": 674
         }
       ],
-      "rejectedRecords": 243,
+      "rejectedRecords": 230,
       "warnings": [
         "Алфавитный словарь не содержит надёжной постатейной привязки к главам; записи сохранены в теме Wörterbuch без выдуманной классификации."
       ]

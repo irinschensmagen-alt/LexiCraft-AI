@@ -25,10 +25,18 @@ type Screen =
   | 'classroom'
   | 'student';
 
+const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
+const routePath = () =>
+  basePath && location.pathname.startsWith(basePath)
+    ? location.pathname.slice(basePath.length) || '/'
+    : location.pathname;
+const appPath = (path: string) => `${basePath}${path}` || '/';
+
 function readRoute(): { screen: Screen; id: string | null } {
-  const student = /^\/student\/assignment\/([^/]+)$/.exec(location.pathname);
-  const preview = /^\/teacher\/preview\/([^/]+)$/.exec(location.pathname);
-  const published = /^\/teacher\/assignment\/([^/]+)$/.exec(location.pathname);
+  const path = routePath();
+  const student = /^\/student\/assignment\/([^/]+)$/.exec(path);
+  const preview = /^\/teacher\/preview\/([^/]+)$/.exec(path);
+  const published = /^\/teacher\/assignment\/([^/]+)$/.exec(path);
   if (student) return { screen: 'student', id: student[1]! };
   if (preview) return { screen: 'preview', id: preview[1]! };
   if (published) return { screen: 'published', id: published[1]! };
@@ -79,7 +87,7 @@ export function App() {
   }, []);
 
   function navigate(next: Screen, path = '/') {
-    history.pushState({}, '', path);
+    history.pushState({}, '', appPath(path));
     setScreen(next);
     window.scrollTo({ top: 0 });
   }
@@ -186,13 +194,13 @@ export function App() {
           <section className="control-screen published-card">
             <h1>Ссылка для учеников создана</h1>
             <p>
-              Assignment опубликован только после завершённого предпросмотра.
+              Assignment опубликован после просмотра и подтверждения учителем.
             </p>
             <a
               className="student-link"
-              href={`/student/assignment/${runtime.id}`}
+              href={appPath(`/student/assignment/${runtime.id}`)}
             >
-              {location.origin}/student/assignment/{runtime.id}
+              {location.origin}{appPath(`/student/assignment/${runtime.id}`)}
             </a>
             <div>
               <button type="button" onClick={() => navigate('control', '/')}>
@@ -224,6 +232,7 @@ export function App() {
                     ids.includes(item.id),
                   ),
                 });
+                setRuntime(null);
                 navigate('control', '/');
               }
             }}

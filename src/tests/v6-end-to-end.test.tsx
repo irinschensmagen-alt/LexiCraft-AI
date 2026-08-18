@@ -5,6 +5,8 @@ import { parseStudents, getClasses } from '../services/classroom-repository';
 import { parsePageRange } from '../services/lexicon-import/pdf-import';
 import { parsePlainList } from '../services/lexicon-import/parsers';
 import { userLibrary } from '../services/storage/user-library';
+import { applyLexicalCorrection, correctionFromItem, saveLexicalCorrection } from '../services/lexical-corrections';
+import type { VocabularyItem } from '../domain/vocabulary/vocabulary.types';
 
 describe('V6 end-to-end foundations', () => {
   beforeEach(() => localStorage.clear());
@@ -70,5 +72,14 @@ describe('V6 end-to-end foundations', () => {
 
   it('parses student imports without requiring email', () => {
     expect(parseStudents('Иванова;Анна\nСмирнов;Павел')).toHaveLength(2);
+  });
+
+  it('keeps verified teacher corrections and added translations after reload', () => {
+    const item = {
+      id: 'teacher-correction-word', language: 'de', educationContexts: ['school'], cefrLevels: [], schoolGrades: [5], topicId: 'topic', lexicalUnitType: 'word', lemma: 'StraBe', displayForm: 'die StraBe', partOfSpeech: 'noun', canonicalForm: 'die StraBe', acceptedAnswers: ['die StraBe'], translationsRu: [], difficulty: 1, lexicalComplexity: 'basic', tags: [], methodicalTags: [], teachingMaterialSetIds: [], sourceType: 'userMaterial', sourceId: 'user', sourceStatus: 'userProvided', sourceRefs: [{ sourceId: 'user' }], audioRefs: [], imageRefs: [], licenseInfo: 'user', contentRightsStatus: 'userOwned', active: true, importStatus: 'parsed', languageData: { kind: 'german', article: 'die' },
+    } satisfies VocabularyItem;
+    saveLexicalCorrection(correctionFromItem(item, { german: 'Straße', article: 'die', translationsRu: ['улица'], partOfSpeech: 'noun', topicId: 'topic', subtopic: null, excluded: false }));
+    expect(applyLexicalCorrection(item)).toMatchObject({ displayForm: 'die Straße', canonicalForm: 'die Straße', translationsRu: ['улица'], importStatus: 'verified' });
+    expect(applyLexicalCorrection({ ...item, displayForm: 'import overwrite' })).toMatchObject({ displayForm: 'die Straße', translationsRu: ['улица'] });
   });
 });

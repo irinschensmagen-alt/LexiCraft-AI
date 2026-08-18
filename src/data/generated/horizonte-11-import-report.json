@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-08-17T19:13:31.835Z",
-  "totalItems": 245,
+  "generatedAt": "2026-08-18T07:03:54.907Z",
+  "totalItems": 735,
   "grades": [
     {
       "grade": 11,
@@ -50,22 +50,27 @@
           "items": 0
         },
         {
+          "title": "Sport",
+          "subtopics": [],
+          "items": 0
+        },
+        {
           "title": "Medien",
           "subtopics": [],
           "items": 0
         },
         {
-          "title": "Sprachwelten",
+          "title": "Sprache differenziert",
           "subtopics": [],
           "items": 0
         },
         {
-          "title": "Reisen",
+          "title": "Besondere Orte",
           "subtopics": [],
-          "items": 1
+          "items": 0
         },
         {
-          "title": "Geschäftsideen",
+          "title": "Unternehmen",
           "subtopics": [],
           "items": 0
         },
@@ -77,10 +82,10 @@
         {
           "title": "Wörterbuch",
           "subtopics": [],
-          "items": 244
+          "items": 735
         }
       ],
-      "rejectedRecords": 338,
+      "rejectedRecords": 442,
       "warnings": [
         "Алфавитный словарь не содержит надёжной постатейной привязки к главам; записи сохранены в теме Wörterbuch без выдуманной классификации."
       ]

@@ -12,6 +12,11 @@ import { getClasses } from '../../services/classroom-repository';
 import { DEFAULT_GRADING_SCALE } from '../../services/lexical-control/evaluation';
 import { saveAssignment } from '../../services/runtime-repository';
 import type { LexicalSelectionSnapshot } from '../vocabulary/LexicalSelection';
+import {
+  applyLexicalCorrection,
+  correctionFromItem,
+  saveLexicalCorrection,
+} from '../../services/lexical-corrections';
 
 const formats: Array<{
   id: ControlFormat;
@@ -117,19 +122,23 @@ export function ControlConstructor({
         Math.min(10, selection.selectedItems.length),
     ),
     [classId, setClassId] = useState(currentAssignment?.classId ?? '');
+  const [workingItems, setWorkingItems] = useState(() =>
+    selection.selectedItems.map(applyLexicalCorrection),
+  );
+  const [translationOpen, setTranslationOpen] = useState(false);
+  const [translationDrafts, setTranslationDrafts] = useState<Record<string, string>>({});
   const classes = getClasses();
-  const selectedItems = useMemo(
-    () =>
-      selection.selectedItems.filter(
-        (item) => item.active && item.translationsRu.length > 0,
-      ),
-    [selection.selectedItems],
+  const selectedItems = useMemo(() => workingItems.filter((item) => item.active), [workingItems]);
+  const requiresTranslation = template !== 'buildWord';
+  const missingTranslation = selectedItems.filter((item) => !item.translationsRu.length);
+  const controlEligibleItems = selectedItems.filter(
+    (item) => !requiresTranslation || item.translationsRu.length > 0,
   );
   const max =
-    template === 'digitalBingo' ? 9 : Math.min(20, selectedItems.length);
+    template === 'digitalBingo' ? 9 : Math.min(20, controlEligibleItems.length);
   const canPreview =
-    selectedItems.length > 0 &&
-    (template !== 'digitalBingo' || selectedItems.length >= 9);
+    controlEligibleItems.length > 0 &&
+    (template !== 'digitalBingo' || controlEligibleItems.length >= 9);
   function chooseFormat(value: ControlFormat) {
     setFormat(value);
     setTemplate(templates[value][0]!.id);
@@ -144,7 +153,7 @@ export function ControlConstructor({
     const id = currentAssignment?.id ?? generatedId;
     const count =
       template === 'digitalBingo' ? 9 : Math.max(1, Math.min(taskCount, max));
-    const vocabulary = selectedItems.slice(0, count);
+    const vocabulary = controlEligibleItems.slice(0, count);
     const tasks =
       template === 'lexicalSprint'
         ? vocabulary.map((item, index) =>
@@ -192,6 +201,28 @@ export function ControlConstructor({
     saveAssignment(assignment);
     onPreview(assignment);
   }
+  function saveTranslations() {
+    const updated = workingItems.map((item) => {
+      const translation = translationDrafts[item.id]?.trim();
+      if (!translation) return item;
+      const article = item.languageData.kind === 'german' ? item.languageData.article ?? null : null;
+      const german = article ? item.displayForm.replace(new RegExp(`^${article}\\s+`, 'i'), '') : item.displayForm;
+      saveLexicalCorrection(
+        correctionFromItem(item, {
+          german,
+          article,
+          translationsRu: translation.split(';').map((value) => value.trim()).filter(Boolean),
+          partOfSpeech: item.partOfSpeech,
+          topicId: item.topicId,
+          subtopic: item.subtopic ?? null,
+          excluded: false,
+        }),
+      );
+      return applyLexicalCorrection(item);
+    });
+    setWorkingItems(updated);
+    setTranslationOpen(false);
+  }
   return (
     <section className="control-screen">
       <button className="back-button" type="button" onClick={onBack}>
@@ -203,7 +234,7 @@ export function ControlConstructor({
           <h1>Настройки и обязательный предпросмотр</h1>
           <p>
             Выбрано {selection.selectedItems.length}; с подтверждённым
-            переводом: {selectedItems.length}.
+            переводом: {selectedItems.filter((item) => item.translationsRu.length).length}; без перевода: {missingTranslation.length}.
           </p>
         </div>
       </div>
@@ -354,10 +385,15 @@ export function ControlConstructor({
         </section>
       </div>
       {!canPreview && (
-        <p className="notice">
-          Для запуска нужны переводы в источнике
-          {template === 'digitalBingo' ? ' и минимум 9 единиц' : ''}.
-        </p>
+        <section className="notice translation-blocker">
+          <p>{requiresTranslation ? `Для ${missingTranslation.length} выбранных слов отсутствует подтверждённый перевод.` : `Для шаблона доступно ${controlEligibleItems.length} слов.`}</p>
+          <div className="modal-actions">
+            {requiresTranslation && missingTranslation.length > 0 && <button type="button" onClick={() => setTranslationOpen(true)}>✏️ Добавить переводы</button>}
+            <button type="button" onClick={() => { setFormat('gameExercise'); setTemplate('buildWord'); setTaskCount(Math.min(10, selectedItems.length)); }}>Использовать другой шаблон</button>
+            <button type="button" onClick={onBack}>Вернуться к лексике</button>
+          </div>
+          {template === 'digitalBingo' && controlEligibleItems.length < 9 && <small>Для бинго нужно 9 совместимых единиц; доступно {controlEligibleItems.length}.</small>}
+        </section>
       )}
       <div className="preview-gate">
         <button
@@ -369,9 +405,10 @@ export function ControlConstructor({
           Предпросмотр
         </button>
         <p>
-          Ученическая ссылка появится только после полного завершения Preview.
+          Ученическая ссылка появится после просмотра и подтверждения учителем. Полное прохождение Preview необязательно.
         </p>
       </div>
+      {translationOpen && <div className="modal-backdrop" role="presentation" onMouseDown={() => setTranslationOpen(false)}><section className="lexicon-modal wide-modal" role="dialog" aria-modal="true" aria-labelledby="translation-title" onMouseDown={(event) => event.stopPropagation()}><div className="panel-title"><h2 id="translation-title">Добавить переводы</h2><button type="button" aria-label="Закрыть" onClick={() => setTranslationOpen(false)}>×</button></div><div className="table-scroll"><table><thead><tr><th>Немецкий</th><th>Перевод</th><th>Статус</th></tr></thead><tbody>{missingTranslation.map((item) => <tr key={item.id}><td>{item.displayForm}</td><td><input aria-label={`Перевод: ${item.displayForm}`} value={translationDrafts[item.id] ?? ''} onChange={(event) => setTranslationDrafts((current) => ({ ...current, [item.id]: event.target.value }))} /></td><td>{translationDrafts[item.id]?.trim() ? 'Готово' : 'Без перевода'}</td></tr>)}</tbody></table></div><div className="modal-actions"><button type="button" onClick={() => setTranslationOpen(false)}>Вернуться</button><button className="primary-action" type="button" disabled={!missingTranslation.some((item) => translationDrafts[item.id]?.trim())} onClick={saveTranslations}>Сохранить переводы</button></div></section></div>}
     </section>
   );
 }

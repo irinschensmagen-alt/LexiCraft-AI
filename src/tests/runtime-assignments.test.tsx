@@ -124,7 +124,7 @@ describe('runnable control assignments', () => {
     expect(deRu.answerKey.acceptedAnswers).not.toContain('der Apfel');
   });
 
-  it('blocks publication until a complete preview and never stores the preview result', () => {
+  it('allows publication after visual preview without storing a preview result', () => {
     const draft = assignment('lexicalSprint');
     saveAssignment(draft);
     expect(publishAssignment(draft.id)).toBeNull();
@@ -137,15 +137,12 @@ describe('runnable control assignments', () => {
         onPublish={onPublish}
       />,
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Начать задание' }));
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Завершить и отправить' }),
-    );
     expect(getStudentResults()).toHaveLength(0);
-    expect(getAssignment(draft.id)?.previewCompleted).toBe(true);
     fireEvent.click(
-      screen.getByRole('button', { name: 'Создать ссылку для учеников' }),
+      screen.getByRole('button', { name: 'Подтвердить и создать ссылку' }),
     );
+    expect(getAssignment(draft.id)?.previewCompleted).toBe(true);
+    expect(getStudentResults()).toHaveLength(0);
     expect(onPublish).toHaveBeenCalledOnce();
   });
 

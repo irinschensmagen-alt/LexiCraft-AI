@@ -1,0 +1,15 @@
+import { readFile, writeFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+const root = resolve(import.meta.dirname, '..', 'src/data/generated');
+const grade = Number(process.argv[2]);
+if (!Number.isInteger(grade) || grade < 5 || grade > 11) throw new Error('Grade 5..11 is required');
+const mergedPath = resolve(root, 'horizonte.generated.json');
+const reportPath = resolve(root, 'horizonte-import-report.json');
+const merged = JSON.parse(await readFile(mergedPath, 'utf8')) as { items: Array<{ grade: number }> };
+const replacement = JSON.parse(await readFile(resolve(root, `horizonte-${grade}.generated.json`), 'utf8')) as { items: Array<{ grade: number }> };
+const report = JSON.parse(await readFile(reportPath, 'utf8')) as { grades: Array<{ grade: number }> };
+const replacementReport = JSON.parse(await readFile(resolve(root, `horizonte-${grade}-import-report.json`), 'utf8')) as { grades: Array<{ grade: number }> };
+merged.items = [...merged.items.filter((item) => item.grade !== grade), ...replacement.items];
+report.grades = [...report.grades.filter((entry) => entry.grade !== grade), ...replacementReport.grades].sort((a, b) => a.grade - b.grade);
+await writeFile(mergedPath, JSON.stringify(merged, null, 2));
+await writeFile(reportPath, JSON.stringify(report, null, 2));

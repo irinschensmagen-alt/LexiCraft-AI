@@ -23,6 +23,10 @@ export function saveClass(value: SchoolClass) {
   window.dispatchEvent(new Event('lexicraft:classes'));
   return value;
 }
+export function deleteClass(id: string) {
+  localStorage.setItem(KEY, JSON.stringify(read().filter((entry) => entry.id !== id)));
+  window.dispatchEvent(new Event('lexicraft:classes'));
+}
 export function getStudent(studentId: string) {
   return (
     read()

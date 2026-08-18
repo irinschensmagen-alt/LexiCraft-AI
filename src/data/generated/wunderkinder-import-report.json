@@ -1,0 +1,566 @@
+{
+  "grades": [
+    {
+      "grade": 2,
+      "filesProcessed": 2,
+      "topics": [
+        {
+          "title": "Das sind wir!",
+          "subtopics": [],
+          "items": 30,
+          "rejected": 105
+        },
+        {
+          "title": "Ich bin groß und du bist klein!",
+          "subtopics": [],
+          "items": 31,
+          "rejected": 157
+        },
+        {
+          "title": "Ich und meine Welt",
+          "subtopics": [],
+          "items": 30,
+          "rejected": 146
+        },
+        {
+          "title": "Mein Wunderkinder-ABC",
+          "subtopics": [],
+          "items": 37,
+          "rejected": 114
+        },
+        {
+          "title": "Meine Freunde",
+          "subtopics": [],
+          "items": 33,
+          "rejected": 286
+        },
+        {
+          "title": "Mein Kalender",
+          "subtopics": [],
+          "items": 38,
+          "rejected": 154
+        },
+        {
+          "title": "Auf Reisen",
+          "subtopics": [],
+          "items": 31,
+          "rejected": 202
+        },
+        {
+          "title": "Das kann ich! Das mache ich!",
+          "subtopics": [],
+          "items": 31,
+          "rejected": 151
+        },
+        {
+          "title": "Das macht mir Spaß!",
+          "subtopics": [],
+          "items": 32,
+          "rejected": 147
+        }
+      ],
+      "rejectedRecords": 1462
+    },
+    {
+      "grade": 3,
+      "filesProcessed": 2,
+      "topics": [
+        {
+          "title": "Die Welt ist groß",
+          "subtopics": [],
+          "items": 30,
+          "rejected": 210
+        },
+        {
+          "title": "Zu Hause überall",
+          "subtopics": [],
+          "items": 30,
+          "rejected": 129
+        },
+        {
+          "title": "Meine Menschen",
+          "subtopics": [],
+          "items": 32,
+          "rejected": 173
+        },
+        {
+          "title": "Was Menschen alles können",
+          "subtopics": [],
+          "items": 59,
+          "rejected": 435
+        },
+        {
+          "title": "Es ist Zeit",
+          "subtopics": [],
+          "items": 31,
+          "rejected": 212
+        },
+        {
+          "title": "Traumwelt",
+          "subtopics": [],
+          "items": 31,
+          "rejected": 136
+        },
+        {
+          "title": "Im Wald und zu Hause",
+          "subtopics": [],
+          "items": 30,
+          "rejected": 123
+        },
+        {
+          "title": "Ich mag Bücher",
+          "subtopics": [],
+          "items": 30,
+          "rejected": 119
+        }
+      ],
+      "rejectedRecords": 1537
+    },
+    {
+      "grade": 4,
+      "filesProcessed": 2,
+      "topics": [
+        {
+          "title": "Die Welt ist bunt",
+          "subtopics": [],
+          "items": 34,
+          "rejected": 163
+        },
+        {
+          "title": "Hoch, höher, am höchsten!",
+          "subtopics": [],
+          "items": 30,
+          "rejected": 140
+        },
+        {
+          "title": "Familienalbum",
+          "subtopics": [],
+          "items": 30,
+          "rejected": 154
+        },
+        {
+          "title": "Meine Lernwelt",
+          "subtopics": [],
+          "items": 33,
+          "rejected": 215
+        },
+        {
+          "title": "Ich weiß alles!",
+          "subtopics": [],
+          "items": 30,
+          "rejected": 135
+        },
+        {
+          "title": "Meine Umwelt",
+          "subtopics": [],
+          "items": 31,
+          "rejected": 128
+        },
+        {
+          "title": "Ich schaffe alles!",
+          "subtopics": [],
+          "items": 33,
+          "rejected": 225
+        },
+        {
+          "title": "Deutschwelten",
+          "subtopics": [],
+          "items": 30,
+          "rejected": 137
+        }
+      ],
+      "rejectedRecords": 1297
+    },
+    {
+      "grade": 5,
+      "filesProcessed": 2,
+      "topics": [
+        {
+          "title": "Stadt – Land – Fluss",
+          "subtopics": [],
+          "items": 6,
+          "rejected": 27
+        },
+        {
+          "title": "Schule macht Spaß",
+          "subtopics": [],
+          "items": 30,
+          "rejected": 74
+        },
+        {
+          "title": "Einkaufen im Geschäft und auf dem Markt",
+          "subtopics": [],
+          "items": 20,
+          "rejected": 54
+        },
+        {
+          "title": "Hurra, hurra! Der Winter ist da!",
+          "subtopics": [],
+          "items": 8,
+          "rejected": 39
+        },
+        {
+          "title": "Tiere und Pflanzen bei uns und anderswo",
+          "subtopics": [],
+          "items": 17,
+          "rejected": 50
+        },
+        {
+          "title": "Hobby und Spiel",
+          "subtopics": [],
+          "items": 31,
+          "rejected": 60
+        },
+        {
+          "title": "Sport ist cool!",
+          "subtopics": [],
+          "items": 18,
+          "rejected": 60
+        },
+        {
+          "title": "Unser Planet braucht Hilfe",
+          "subtopics": [],
+          "items": 19,
+          "rejected": 65
+        },
+        {
+          "title": "Sommer in den D-A-CH-Ländern",
+          "subtopics": [],
+          "items": 26,
+          "rejected": 82
+        }
+      ],
+      "rejectedRecords": 511
+    },
+    {
+      "grade": 6,
+      "filesProcessed": 2,
+      "topics": [
+        {
+          "title": "Berlin und Sankt Petersburg",
+          "subtopics": [],
+          "items": 37,
+          "rejected": 290
+        },
+        {
+          "title": "Herbst in Deutschland und Russland",
+          "subtopics": [],
+          "items": 36,
+          "rejected": 262
+        },
+        {
+          "title": "Tagesablauf",
+          "subtopics": [],
+          "items": 35,
+          "rejected": 309
+        },
+        {
+          "title": "Winterfeste in Deutschland und Russland",
+          "subtopics": [],
+          "items": 31,
+          "rejected": 313
+        },
+        {
+          "title": "Aussehen, Gesundheit, Hygiene",
+          "subtopics": [],
+          "items": 32,
+          "rejected": 100
+        },
+        {
+          "title": "Meine Stadt",
+          "subtopics": [],
+          "items": 35,
+          "rejected": 334
+        },
+        {
+          "title": "Haustiere in unserem Leben",
+          "subtopics": [],
+          "items": 41,
+          "rejected": 285
+        },
+        {
+          "title": "Karneval in Sankt Petersburg",
+          "subtopics": [],
+          "items": 57,
+          "rejected": 609
+        }
+      ],
+      "rejectedRecords": 2502
+    },
+    {
+      "grade": 7,
+      "filesProcessed": 2,
+      "topics": [
+        {
+          "title": "Sommerferien",
+          "subtopics": [],
+          "items": 39,
+          "rejected": 586
+        },
+        {
+          "title": "Winterfeste in Deutschland und Russland",
+          "subtopics": [],
+          "items": 47,
+          "rejected": 635
+        },
+        {
+          "title": "Umweltschutz",
+          "subtopics": [],
+          "items": 42,
+          "rejected": 471
+        },
+        {
+          "title": "Gesundheit",
+          "subtopics": [],
+          "items": 46,
+          "rejected": 984
+        },
+        {
+          "title": "Stadt und Land",
+          "subtopics": [],
+          "items": 35,
+          "rejected": 534
+        },
+        {
+          "title": "Sport",
+          "subtopics": [],
+          "items": 37,
+          "rejected": 790
+        }
+      ],
+      "rejectedRecords": 4000
+    },
+    {
+      "grade": 8,
+      "filesProcessed": 2,
+      "topics": [
+        {
+          "title": "Schüleraustausch",
+          "subtopics": [],
+          "items": 33,
+          "rejected": 537
+        },
+        {
+          "title": "Leckeres Essen. Flohmarkt",
+          "subtopics": [],
+          "items": 36,
+          "rejected": 488
+        },
+        {
+          "title": "Schulsystem in Deutschland",
+          "subtopics": [],
+          "items": 46,
+          "rejected": 935
+        },
+        {
+          "title": "Das Äußere eines Menschen",
+          "subtopics": [],
+          "items": 32,
+          "rejected": 456
+        },
+        {
+          "title": "So verschiedene Menschen!",
+          "subtopics": [],
+          "items": 32,
+          "rejected": 194
+        },
+        {
+          "title": "Orientierung in der Stadt",
+          "subtopics": [],
+          "items": 37,
+          "rejected": 573
+        },
+        {
+          "title": "Abschiedsparty",
+          "subtopics": [],
+          "items": 35,
+          "rejected": 689
+        }
+      ],
+      "rejectedRecords": 3872
+    },
+    {
+      "grade": 9,
+      "filesProcessed": 2,
+      "topics": [
+        {
+          "title": "Willkommen in Berlin",
+          "subtopics": [],
+          "items": 30,
+          "rejected": 263
+        },
+        {
+          "title": "Was lohnt sich!",
+          "subtopics": [],
+          "items": 31,
+          "rejected": 228
+        },
+        {
+          "title": "Die Reise nach Wien",
+          "subtopics": [],
+          "items": 30,
+          "rejected": 252
+        },
+        {
+          "title": "Stars und Fans",
+          "subtopics": [],
+          "items": 30,
+          "rejected": 258
+        },
+        {
+          "title": "Fernsehwelten",
+          "subtopics": [],
+          "items": 30,
+          "rejected": 216
+        },
+        {
+          "title": "Die Schweiz",
+          "subtopics": [],
+          "items": 30,
+          "rejected": 269
+        },
+        {
+          "title": "Wie geht es dir!",
+          "subtopics": [],
+          "items": 31,
+          "rejected": 248
+        },
+        {
+          "title": "Die Theater-AG",
+          "subtopics": [],
+          "items": 30,
+          "rejected": 340
+        },
+        {
+          "title": "Die Zukunft",
+          "subtopics": [],
+          "items": 31,
+          "rejected": 335
+        }
+      ],
+      "rejectedRecords": 2409
+    },
+    {
+      "grade": 10,
+      "filesProcessed": 1,
+      "topics": [
+        {
+          "title": "Urlaub und Ferien",
+          "subtopics": [],
+          "items": 30,
+          "rejected": 172
+        },
+        {
+          "title": "Schule und Schulleben",
+          "subtopics": [],
+          "items": 31,
+          "rejected": 184
+        },
+        {
+          "title": "Meine Familie und ich",
+          "subtopics": [],
+          "items": 30,
+          "rejected": 151
+        },
+        {
+          "title": "Bücherwelt",
+          "subtopics": [],
+          "items": 30,
+          "rejected": 194
+        },
+        {
+          "title": "Wissenschaftlich-technischer Fortschritt",
+          "subtopics": [],
+          "items": 30,
+          "rejected": 174
+        },
+        {
+          "title": "Klimawandel und seine Folgen",
+          "subtopics": [],
+          "items": 30,
+          "rejected": 204
+        },
+        {
+          "title": "Deutschland: Damals und heute",
+          "subtopics": [],
+          "items": 30,
+          "rejected": 203
+        },
+        {
+          "title": "Digitale Medien",
+          "subtopics": [],
+          "items": 30,
+          "rejected": 175
+        },
+        {
+          "title": "Freizeit sinnvoll gestalten",
+          "subtopics": [],
+          "items": 33,
+          "rejected": 137
+        }
+      ],
+      "rejectedRecords": 1594
+    },
+    {
+      "grade": 11,
+      "filesProcessed": 1,
+      "topics": [
+        {
+          "title": "Kulturreisen",
+          "subtopics": [],
+          "items": 30,
+          "rejected": 212
+        },
+        {
+          "title": "Internationale Projekte",
+          "subtopics": [],
+          "items": 31,
+          "rejected": 137
+        },
+        {
+          "title": "Was ist Kunst?",
+          "subtopics": [],
+          "items": 30,
+          "rejected": 197
+        },
+        {
+          "title": "Freundschaft und Liebe",
+          "subtopics": [],
+          "items": 30,
+          "rejected": 141
+        },
+        {
+          "title": "Gesunde Lebensweise",
+          "subtopics": [],
+          "items": 30,
+          "rejected": 163
+        },
+        {
+          "title": "Mode und Schönheit",
+          "subtopics": [],
+          "items": 30,
+          "rejected": 165
+        },
+        {
+          "title": "Konsum und Geld",
+          "subtopics": [],
+          "items": 30,
+          "rejected": 185
+        },
+        {
+          "title": "Berufswahl",
+          "subtopics": [],
+          "items": 30,
+          "rejected": 150
+        },
+        {
+          "title": "Schlüsselkompetenzen für den Erfolg",
+          "subtopics": [],
+          "items": 35,
+          "rejected": 167
+        }
+      ],
+      "rejectedRecords": 1517
+    }
+  ]
+}

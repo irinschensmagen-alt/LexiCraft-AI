@@ -33,6 +33,10 @@ export interface UserLexiconSource {
   updatedAt: string;
   fileBlob?: Blob;
   mimeType?: string;
+  format?: string;
+  teachingMaterial?: string | null;
+  processedTasks?: string[];
+  locationKind?: 'whole' | 'pages' | 'exercise' | 'table' | 'wortschatz' | 'figure' | 'selection' | 'other';
 }
 
 export interface ImportReport {

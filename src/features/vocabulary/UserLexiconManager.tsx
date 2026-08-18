@@ -30,6 +30,8 @@ export function UserLexiconManager({
   const [pageCount, setPageCount] = useState<number | null>(null);
   const [sources, setSources] = useState<UserLexiconSource[]>([]);
   const [message, setMessage] = useState('');
+  const [locationKind, setLocationKind] = useState<NonNullable<UserLexiconSource['locationKind']>>('pages');
+  const [locationDetails, setLocationDetails] = useState('');
 
   useEffect(() => {
     void userLibrary.getSources().then(setSources);
@@ -81,7 +83,7 @@ export function UserLexiconManager({
   async function extractPdf() {
     if (!file || !pageCount) return;
     try {
-      const pages = parsePageRange(pdfPages, pageCount);
+      const pages = locationKind === 'whole' ? Array.from({ length: pageCount }, (_, index) => index + 1) : parsePageRange(pdfPages, pageCount);
       const result = await extractPdfPages(file, pages);
       showPreview(result.items);
       setMessage(
@@ -144,15 +146,32 @@ export function UserLexiconManager({
         updatedAt: now,
         fileBlob: file,
         mimeType: file.type,
+        format: file.name.split('.').pop()?.toUpperCase() ?? '',
+        teachingMaterial: null,
+        processedTasks: locationDetails.trim() ? [locationDetails.trim()] : [],
+        locationKind,
       };
       await userLibrary.saveSource(source);
     }
-    onSaved(selected, `Сохранено в «Моя лексика»: ${selected.length}.`);
+    onSaved(selected, `Сохранено: ${selected.length} лексических единиц.`);
   }
 
   async function deleteSource(id: string) {
+    if (!window.confirm('Удалить сохранённый источник? Это действие нельзя отменить.')) return;
     await userLibrary.deleteSource(id);
     setSources(await userLibrary.getSources());
+  }
+  function downloadSource(source: UserLexiconSource) {
+    if (!source.fileBlob) {
+      setMessage('Локальная копия файла недоступна для скачивания.');
+      return;
+    }
+    const url = URL.createObjectURL(source.fileBlob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = source.originalFileName;
+    link.click();
+    URL.revokeObjectURL(url);
   }
   async function reopenSource(source: UserLexiconSource) {
     if (!source.fileBlob) {
@@ -235,7 +254,7 @@ export function UserLexiconManager({
         {mode === 'upload' && !preview.length && (
           <section className="upload-panel">
             <label className="file-button">
-              Выбрать документ
+              Выбрать файл
               <input
                 type="file"
                 accept=".txt,.csv,.tsv,.xlsx,.xls,.pdf"
@@ -248,14 +267,17 @@ export function UserLexiconManager({
             {pageCount && (
               <>
                 <p>Страниц в PDF: {pageCount}</p>
+                <label className="field"><span>Где находится нужная лексика?</span><select value={locationKind} onChange={(event) => setLocationKind(event.target.value as NonNullable<UserLexiconSource['locationKind']>)}><option value="whole">Весь документ</option><option value="pages">Страница / страницы</option><option value="exercise">Номер задания</option><option value="table">Таблица</option><option value="wortschatz">Словарный список / Wortschatz</option><option value="figure">Рисунок с подписями</option><option value="selection">Выделенный фрагмент</option><option value="other">Другое</option></select></label>
                 <label className="field">
-                  <span>Какие страницы обработать?</span>
+                  <span>{locationKind === 'whole' ? 'Будут обработаны все страницы' : 'Страница / страницы'}</span>
                   <input
                     value={pdfPages}
                     onChange={(event) => setPdfPages(event.target.value)}
                     placeholder="12, 15, 18-20"
+                    disabled={locationKind === 'whole'}
                   />
                 </label>
+                {!['whole','pages'].includes(locationKind ?? '') && <label className="field"><span>{locationKind === 'exercise' ? 'Номер задания' : locationKind === 'table' ? 'Номер / описание таблицы' : locationKind === 'figure' ? 'Описание рисунка' : 'Описание фрагмента'}</span><input value={locationDetails} onChange={(event) => setLocationDetails(event.target.value)} placeholder={locationKind === 'exercise' ? 'например, 6b' : ''} /></label>}
                 <button type="button" onClick={() => void extractPdf()}>
                   Извлечь лексику с выбранных страниц
                 </button>
@@ -389,7 +411,7 @@ export function UserLexiconManager({
                   <div>
                     <strong>{source.name}</strong>
                     <span>
-                      {new Date(source.createdAt).toLocaleDateString('ru-RU')} ·
+                      {source.format ?? source.originalFileName.split('.').pop()?.toUpperCase()} · {new Date(source.createdAt).toLocaleDateString('ru-RU')} · класс: {source.grade ?? 'не указан'} · УМК: {source.teachingMaterial ?? 'не указан'} ·
                       страницы:{' '}
                       {source.processedPages.join(', ') || 'не применимо'} ·
                       единиц: {source.extractedItemIds.length}
@@ -400,7 +422,7 @@ export function UserLexiconManager({
                       type="button"
                       onClick={() => void reopenSource(source)}
                     >
-                      Извлечь с других страниц
+                      Открыть
                     </button>
                     <button
                       type="button"
@@ -408,6 +430,8 @@ export function UserLexiconManager({
                     >
                       Продолжить работу
                     </button>
+                    <button type="button" onClick={() => void reopenSource(source)}>Извлечь новую лексику</button>
+                    <button type="button" onClick={() => downloadSource(source)}>Скачать</button>
                     <button
                       type="button"
                       onClick={() => void renameSource(source)}

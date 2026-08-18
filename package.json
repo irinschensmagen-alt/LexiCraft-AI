@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "preview": "vite preview",
     "build": "tsc -b && vite build",
     "typecheck": "tsc -b --pretty false",
     "lint": "eslint .",
@@ -12,7 +13,9 @@
     "test:watch": "vitest",
     "lexicon:import": "tsx scripts/import-lexicon.ts",
     "horizonte:import": "tsx scripts/import-horizonte.ts",
-    "horizonte:merge": "tsx scripts/merge-horizonte.ts"
+    "horizonte:merge": "tsx scripts/merge-horizonte.ts",
+    "lexicon:audit:wunderkinder": "tsx scripts/build-wunderkinder-lexicon.ts",
+    "lexicon:audit:report": "tsx scripts/generate-full-lexicon-audit.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "latest",

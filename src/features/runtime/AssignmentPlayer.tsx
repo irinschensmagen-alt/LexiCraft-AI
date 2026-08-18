@@ -4,6 +4,7 @@ import type {
   RuntimeAssignment,
   PlayerMode,
 } from '../../domain/runtime/runtime.types';
+import { taskTypeForTemplate } from '../../domain/runtime/runtime.types';
 import { seededShuffle } from '../../engines/variant/seeded-random';
 import { getStudent } from '../../services/classroom-repository';
 import {
@@ -13,11 +14,14 @@ import {
 } from '../../services/lexical-control/evaluation';
 import {
   markPreviewComplete,
+  saveAssignment,
   saveStudentResult,
 } from '../../services/runtime-repository';
+import { answerKeyGenerator } from '../../services/answer-key-generator';
+import { LexicalEditor } from '../vocabulary/LexicalEditor';
 
 export function AssignmentPlayer({
-  assignment,
+  assignment: initialAssignment,
   mode,
   onBack,
   onPublish,
@@ -27,7 +31,9 @@ export function AssignmentPlayer({
   onBack: () => void;
   onPublish?: () => void;
 }) {
-  const [started, setStarted] = useState(false),
+  const [assignment, setAssignment] = useState(initialAssignment),
+    [editing, setEditing] = useState<(typeof initialAssignment.lexicalItems)[number] | null>(null),
+    [started, setStarted] = useState(false),
     [finished, setFinished] = useState(false),
     [index, setIndex] = useState(0),
     [input, setInput] = useState(''),
@@ -40,6 +46,20 @@ export function AssignmentPlayer({
     [studentId, setStudentId] = useState('');
   const tasks = assignment.tasks;
   const current = tasks[index];
+  function confirmAndPublish() {
+    markPreviewComplete(assignment.id);
+    onPublish?.();
+  }
+  function savePreviewLexicalItem(updatedItem: (typeof assignment.lexicalItems)[number]) {
+    const lexicalItems = assignment.lexicalItems.map((item) => item.id === updatedItem.id ? updatedItem : item);
+    const tasks = assignment.template === 'lexicalSprint'
+      ? lexicalItems.map((item, taskIndex) => answerKeyGenerator.generate(item, taskIndex % 2 ? 'de-ru' : 'ru-de', taskIndex, lexicalItems))
+      : answerKeyGenerator.generateSet(lexicalItems, taskTypeForTemplate(assignment.template));
+    const updated = { ...assignment, lexicalItems, tasks, taskCount: lexicalItems.length };
+    saveAssignment(updated);
+    setAssignment(updated);
+    setFeedback(null);
+  }
   useEffect(() => {
     if (!started || finished) return;
     const timer = window.setInterval(
@@ -108,8 +128,10 @@ export function AssignmentPlayer({
         percentage,
         assignment.settings.gradingScale,
       );
+    const attemptId = `attempt-${assignment.id}-${Date.now()}`;
     saveStudentResult({
       id: `result-${assignment.id}-${Date.now()}`,
+      attemptId,
       studentId: studentId || `guest-${Date.now().toString(36)}`,
       assignmentId: assignment.id,
       surname: surname.trim() || 'Ученик',
@@ -123,6 +145,7 @@ export function AssignmentPlayer({
         .filter((answer) => !answer.correct)
         .map((answer) => answer.expectedAnswer),
       answers: all,
+      errorAnswers: all.filter((answer) => !answer.correct),
       submittedAt: new Date().toISOString(),
       startedAt: new Date(startedAt).toISOString(),
       completedAt: new Date().toISOString(),
@@ -214,9 +237,9 @@ export function AssignmentPlayer({
           >
             Начать задание
           </button>
-          <button className="back-button" type="button" onClick={onBack}>
-            Вернуться
-          </button>
+          {mode === 'preview' && <><section className="preview-lexicon"><h2>Лексика assignment</h2>{assignment.lexicalItems.map((item) => <div key={item.id}><span>{item.displayForm} — {item.translationsRu.join('; ') || 'перевод отсутствует'}</span><button type="button" title="Редактировать лексику" aria-label={`Редактировать лексику: ${item.displayForm}`} onClick={() => setEditing(item)}>✏️</button></div>)}</section><div className="preview-final-actions"><button type="button" onClick={onBack}>Вернуться к настройкам</button><button type="button" onClick={start}>Продолжить просмотр</button><button className="primary-action" type="button" onClick={confirmAndPublish}>Подтвердить и создать ссылку</button></div></>}
+          {mode !== 'preview' && <button className="back-button" type="button" onClick={onBack}>Вернуться</button>}
+          {editing && <LexicalEditor item={editing} onClose={() => setEditing(null)} onSaved={savePreviewLexicalItem} />}
         </section>
       </main>
     );
@@ -261,9 +284,9 @@ export function AssignmentPlayer({
               <button
                 className="primary-action"
                 type="button"
-                onClick={onPublish}
+                onClick={confirmAndPublish}
               >
-                Создать ссылку для учеников
+                Подтвердить и создать ссылку
               </button>
             </div>
           ) : (
@@ -308,6 +331,7 @@ export function AssignmentPlayer({
             Баллы: {answers.filter((answer) => answer.correct).length}
           </p>
         )}
+        {mode === 'preview' && current && <button className="pencil-button preview-pencil" type="button" title="Редактировать лексику" aria-label="Редактировать лексику в Preview" onClick={() => setEditing(assignment.lexicalItems.find((item) => item.id === current.lexicalItemId) ?? null)}>✏️</button>}
         {assignment.template === 'digitalBingo' ? (
           <Bingo
             assignment={assignment}
@@ -414,6 +438,7 @@ export function AssignmentPlayer({
         {assignment.settings.rewardsEnabled && (
           <p className="reward">Награда за завершение: ⭐</p>
         )}
+        {editing && <LexicalEditor item={editing} onClose={() => setEditing(null)} onSaved={savePreviewLexicalItem} />}
       </section>
     </main>
   );

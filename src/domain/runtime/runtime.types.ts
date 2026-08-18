@@ -43,6 +43,7 @@ export interface RuntimeAnswer {
 }
 export interface RuntimeResult {
   id: string;
+  attemptId?: string;
   studentId: string;
   assignmentId: string;
   surname: string;
@@ -54,6 +55,7 @@ export interface RuntimeResult {
   durationSeconds: number;
   problematicWords: string[];
   answers: RuntimeAnswer[];
+  errorAnswers?: RuntimeAnswer[];
   submittedAt: string;
   startedAt: string;
   completedAt: string;

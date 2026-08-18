@@ -220,6 +220,8 @@ export function TeacherResults({
         >
           Создать работу по ошибкам
         </button>
+        <button disabled={!problemIds.length} type="button" onClick={() => onRemediation(problemIds)}>Создать тренировку</button>
+        <button disabled={!problemIds.length} type="button" onClick={() => onRemediation(problemIds)}>Повторный контроль</button>
       </section>
     </section>
   );

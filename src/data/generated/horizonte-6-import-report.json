@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-08-17T19:02:31.773Z",
-  "totalItems": 80,
+  "generatedAt": "2026-08-18T06:56:13.702Z",
+  "totalItems": 245,
   "grades": [
     {
       "grade": 6,
@@ -171,13 +171,21 @@
       "topics": [
         {
           "title": "Mein Zuhause",
-          "subtopics": ["Gefühle", "Mein Zimmer", "Tätigkeiten zu Hause"],
-          "items": 12
+          "subtopics": [
+            "Gefühle",
+            "Mein Zimmer",
+            "Tätigkeiten zu Hause"
+          ],
+          "items": 43
         },
         {
           "title": "Das schmeckt gut",
-          "subtopics": ["Mahlzeiten", "Spezialitäten", "Am Imbiss"],
-          "items": 10
+          "subtopics": [
+            "Mahlzeiten",
+            "Spezialitäten",
+            "Am Imbiss"
+          ],
+          "items": 30
         },
         {
           "title": "Meine Freizeit",
@@ -186,30 +194,51 @@
             "Noten und Ferien",
             "Freizeit planen"
           ],
-          "items": 10
+          "items": 38
         },
         {
           "title": "Das sieht gut aus",
-          "subtopics": ["Körper", "Kleidung und Mode", "Personenbeschreibung"],
-          "items": 10
+          "subtopics": [
+            "Körper",
+            "Kleidung und Mode",
+            "Personenbeschreibung"
+          ],
+          "items": 22
         },
         {
           "title": "Partys",
-          "subtopics": ["Einladung", "Glückwünsche", "Partyplanung"],
-          "items": 16
+          "subtopics": [
+            "Einladung",
+            "Glückwünsche",
+            "Partyplanung"
+          ],
+          "items": 31
         },
         {
           "title": "Meine Stadt",
-          "subtopics": ["Stadt", "Schulweg", "Wegbeschreibung"],
-          "items": 12
+          "subtopics": [
+            "Stadt",
+            "Schulweg",
+            "Wegbeschreibung"
+          ],
+          "items": 36
         },
         {
           "title": "Ferien",
-          "subtopics": ["Reiseplanung", "Ferienpläne", "Ferienpostkarte"],
-          "items": 10
+          "subtopics": [
+            "Reiseplanung",
+            "Ferienpläne",
+            "Ferienpostkarte"
+          ],
+          "items": 32
+        },
+        {
+          "title": "Wörterbuch",
+          "subtopics": [],
+          "items": 13
         }
       ],
-      "rejectedRecords": 17,
+      "rejectedRecords": 188,
       "warnings": [
         "Лексика связана с главой по ссылке глава/страница в словаре учебника."
       ]

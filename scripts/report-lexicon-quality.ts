@@ -6,6 +6,7 @@ interface Item {
   german: string;
   translation: string | null;
   extractionMethod: 'text-layer' | 'ocr';
+  topic: string;
 }
 const file = JSON.parse(
   await readFile(
@@ -20,7 +21,6 @@ function reliable(item: Item) {
   const german = item.german.normalize('NFC');
   const translation = item.translation?.normalize('NFC') ?? '';
   return (
-    item.extractionMethod === 'text-layer' &&
     (german.match(/\(/g)?.length ?? 0) === (german.match(/\)/g)?.length ?? 0) &&
     !/�|[‚„“”]|\b(der|die|das)\s+\1\b/i.test(german) &&
     /[А-Яа-яЁё]/.test(translation) &&
@@ -37,6 +37,12 @@ console.log(
         total: items.length,
         usable,
         needsReview: items.length - usable,
+        topics: Object.fromEntries(
+          [...new Set(items.map((item) => item.topic))].map((topic) => [
+            topic,
+            items.filter((item) => item.topic === topic && reliable(item)).length,
+          ]),
+        ),
       };
     }),
     null,

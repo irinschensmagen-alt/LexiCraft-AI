@@ -39,6 +39,10 @@ interface HorizonteItem {
   sourceFile: string;
   sourcePage: number;
   extractionMethod: 'text-layer' | 'ocr';
+  track: 'de_second_foreign';
+  source: 'horizonte';
+  sourceRawText: string;
+  needsReview: boolean;
 }
 interface GradeReport {
   grade: number;
@@ -131,10 +135,11 @@ const TOPICS: Record<number, string[]> = {
     'Kunst',
     'Helfen',
     'Zukunft der Arbeitswelt',
+    'Sport',
     'Medien',
-    'Sprachwelten',
-    'Reisen',
-    'Geschäftsideen',
+    'Sprache differenziert',
+    'Besondere Orte',
+    'Unternehmen',
     'Stadtleben – Landleben',
   ],
 };
@@ -236,7 +241,7 @@ async function pageText(page: PDFPageProxy) {
     )
     .join('\n');
 }
-async function ocrPage(page: PDFPageProxy, worker: Worker, scale = 0.95) {
+async function ocrPage(page: PDFPageProxy, worker: Worker, scale = 1.55) {
   const landscape = page.view[2]! > page.view[3]!;
   const viewport = page.getViewport({
     scale,
@@ -245,7 +250,14 @@ async function ocrPage(page: PDFPageProxy, worker: Worker, scale = 0.95) {
   const canvas = createCanvas(viewport.width, viewport.height);
   await page.render({ canvasContext: canvas.getContext('2d'), viewport })
     .promise;
-  return (await worker.recognize(canvas.toBuffer('image/jpeg', 82))).data.text;
+  const columnWidth = Math.floor(viewport.width / 2);
+  const columns: string[] = [];
+  for (let column = 0; column < 2; column++) {
+    const crop = createCanvas(columnWidth, viewport.height);
+    crop.getContext('2d').drawImage(canvas, -column * columnWidth, 0);
+    columns.push((await worker.recognize(crop.toBuffer('image/jpeg', 88))).data.text);
+  }
+  return columns.join('\n');
 }
 function canonical(raw: string) {
   let value = normalizeWhitespace(
@@ -256,9 +268,10 @@ function canonical(raw: string) {
   );
   const article = /^(.+?),\s*(der|die|das)(?:,|\s|$)/i.exec(value);
   if (article) value = `${article[2]!.toLowerCase()} ${article[1]!.trim()}`;
-  else value = value.split(/\s{2,}/)[0] ?? value;
+  else value = value.split(',')[0]?.split(/\s{2,}/)[0] ?? value;
   return normalizeWhitespace(
     value
+      .replace(/\[[^\]]+\]/g, '')
       .replace(/,\s*(?:-|–|—|¨|nur|[A-ZÄÖÜ][a-zäöüß]*,).*/, '')
       .replace(/^[^A-Za-zÄÖÜäöüß(]+/, ''),
   );
@@ -280,10 +293,19 @@ function parseLine(
     .trim();
   const translation = normalizeWhitespace(clean.slice(cyr));
   const german = canonical(germanRaw);
+  const letters = german.match(/[A-Za-zÄÖÜäöüß]/g)?.length ?? 0;
+  const balanced =
+    (german.match(/\(/g)?.length ?? 0) === (german.match(/\)/g)?.length ?? 0);
   if (
-    german.length < 2 ||
+    german.length < 3 ||
     german.length > 90 ||
     translation.length < 2 ||
+    letters / german.length < 0.55 ||
+    !balanced ||
+    /[А-Яа-яЁё©]/.test(german) ||
+    /(?:https?:|www\.|isbn|copyright|seite|lektion|stunde)/i.test(german) ||
+    /^(?:bin|dem|den|der|die|das|ein|eine|einen|einem|einer|gem|sin|von|vor)$/i.test(german) ||
+    /^\d+$/.test(german) ||
     /^(Seite|Wörterbuch|Deine Wörter|Das lern)/i.test(german) ||
     /[.!?]$/.test(german)
   )
@@ -322,6 +344,10 @@ function parseLine(
     sourceFile: relative(ROOT, sourceFile),
     sourcePage: page,
     extractionMethod: method,
+    track: 'de_second_foreign',
+    source: 'horizonte',
+    sourceRawText: clean,
+    needsReview: method === 'ocr' || /[A-Za-z]/.test(translation),
   } satisfies HorizonteItem;
 }
 function topicObjects(grade: number, sourceFile: string) {
@@ -361,7 +387,7 @@ async function importDictionary(
     const page = await pdf.getPage(pageNumber);
     let text = await pageText(page);
     let method: HorizonteItem['extractionMethod'] = 'text-layer';
-    if (text.trim().length < 100 || grade === 9) {
+    if (text.trim().length < 100 || [6, 9, 11].includes(grade)) {
       text = await ocrPage(page, worker);
       method = 'ocr';
     }

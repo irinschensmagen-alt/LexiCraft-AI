@@ -23,17 +23,20 @@ describe('Horizonte source isolation', () => {
       expect(grade.rejectedRecords).toBeGreaterThanOrEqual(0);
     }
   });
-  it('keeps reliable chapter mapping only where the dictionary provides chapter/page references', () => {
+  it('keeps every source-derived chapter mapping inside its grade catalog', () => {
     expect(
       data.items
         .filter((item) => item.grade === 5)
         .some((item) => item.topic === 'Meine Familie'),
     ).toBe(true);
-    for (const grade of [7, 8, 9, 10, 11])
-      expect(
-        data.items
-          .filter((item) => item.grade === grade)
-          .every((item) => item.topic === 'Wörterbuch'),
-      ).toBe(true);
+    expect(
+      data.items
+        .filter((item) => item.grade === 7)
+        .some((item) => item.topic === 'Freundschaft'),
+    ).toBe(true);
+    for (const item of data.items) {
+      const grade = report.grades.find((entry) => entry.grade === item.grade);
+      expect(grade?.topics.some((topic) => topic.title === item.topic)).toBe(true);
+    }
   });
 });
