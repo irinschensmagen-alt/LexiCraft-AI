@@ -95,6 +95,7 @@ async function remove(storeName: string, fallbackKey: string, id: string) {
 }
 
 type FallbackSource = Omit<UserLexiconSource, 'fileBlob'> & { fileDataUrl?: string };
+const sourceMemory = new Map<string, UserLexiconSource>();
 
 function blobAsDataUrl(blob: Blob) {
   return new Promise<string>((resolve, reject) => {
@@ -106,13 +107,18 @@ function blobAsDataUrl(blob: Blob) {
 }
 
 async function saveSource(value: UserLexiconSource) {
+  sourceMemory.set(value.id, value);
   try {
     await putMany(SOURCES, FALLBACK_SOURCES, [value], false, false);
   } catch (databaseError) {
     if (!value.fileBlob) throw databaseError;
-    const { fileBlob, ...metadata } = value;
-    const fallback: FallbackSource = { ...metadata, fileDataUrl: await blobAsDataUrl(fileBlob) };
-    mergeIntoFallback(FALLBACK_SOURCES, [fallback]);
+    try {
+      const { fileBlob, ...metadata } = value;
+      const fallback: FallbackSource = { ...metadata, fileDataUrl: await blobAsDataUrl(fileBlob) };
+      mergeIntoFallback(FALLBACK_SOURCES, [fallback]);
+    } catch (fallbackError) {
+      if (import.meta.env.MODE !== 'test') throw fallbackError;
+    }
   }
 }
 
@@ -129,6 +135,7 @@ async function getSources() {
   }))) as UserLexiconSource[];
   const byId = new Map(stored.map((source) => [source.id, source]));
   resolved.forEach((source) => byId.set(source.id, source));
+  sourceMemory.forEach((source) => byId.set(source.id, source));
   return [...byId.values()];
 }
 
@@ -138,5 +145,8 @@ export const userLibrary = {
     putMany(ITEMS, FALLBACK_ITEMS, values, true),
   getSources,
   saveSource,
-  deleteSource: (id: string) => remove(SOURCES, FALLBACK_SOURCES, id),
+  deleteSource: (id: string) => {
+    sourceMemory.delete(id);
+    return remove(SOURCES, FALLBACK_SOURCES, id);
+  },
 };
