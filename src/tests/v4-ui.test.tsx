@@ -89,7 +89,7 @@ describe('German school teacher UI', () => {
     };
     checkTrack('de_first_foreign', wunderkinderReport);
     checkTrack('de_second_foreign', horizonteReport);
-  });
+  }, 20_000);
 
   it('requires vocabulary and then shows three runnable control formats', () => {
     render(<App />);

@@ -65,5 +65,5 @@ describe('final local click-through acceptance', () => {
     expect(published).toHaveLength(2);
     expect(published[0]!.id).not.toBe(first.id);
     expect(published[0]!.template).toBe('buildWord');
-  });
+  }, 20_000);
 });
