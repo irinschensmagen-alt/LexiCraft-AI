@@ -160,6 +160,34 @@ async function remove(storeName: string, fallbackKey: string, id: string) {
 type FallbackSource = Omit<UserLexiconSource, 'fileBlob'> & { fileDataUrl?: string };
 const sourceMemory = new Map<string, UserLexiconSource>();
 
+const opfsFileName = (id: string) => `${id.replace(/[^a-z0-9-]+/gi, '-')}.bin`;
+
+async function saveBlobToOpfs(id: string, blob: Blob) {
+  if (!navigator.storage?.getDirectory) throw new Error('OPFS недоступно.');
+  const root = await navigator.storage.getDirectory();
+  const name = opfsFileName(id);
+  const handle = await root.getFileHandle(name, { create: true });
+  const writer = await handle.createWritable();
+  await writer.write(blob);
+  await writer.close();
+  return name;
+}
+
+async function readBlobFromOpfs(name: string) {
+  const root = await navigator.storage.getDirectory();
+  return (await root.getFileHandle(name)).getFile();
+}
+
+async function removeBlobFromOpfs(name?: string) {
+  if (!name || !navigator.storage?.getDirectory) return;
+  try {
+    const root = await navigator.storage.getDirectory();
+    await root.removeEntry(name);
+  } catch {
+    // The metadata can still be removed when the physical file is absent.
+  }
+}
+
 function blobAsDataUrl(blob: Blob) {
   return new Promise<string>((resolve, reject) => {
     const reader = new FileReader();
@@ -177,10 +205,22 @@ async function saveSource(value: UserLexiconSource) {
     if (!value.fileBlob) throw databaseError;
     try {
       const { fileBlob, ...metadata } = value;
-      const fallback: FallbackSource = { ...metadata, fileDataUrl: await blobAsDataUrl(fileBlob) };
+      const opfsPath = await saveBlobToOpfs(value.id, fileBlob);
+      compactSourceFallback();
+      const fallback: FallbackSource = { ...metadata, opfsPath };
       mergeIntoFallback(FALLBACK_SOURCES, [fallback]);
-    } catch (fallbackError) {
-      if (import.meta.env.MODE !== 'test') throw fallbackError;
+    } catch (opfsError) {
+      try {
+        const { fileBlob, ...metadata } = value;
+        const fallback: FallbackSource = { ...metadata, fileDataUrl: await blobAsDataUrl(fileBlob) };
+        mergeIntoFallback(FALLBACK_SOURCES, [fallback]);
+      } catch (fallbackError) {
+        if (import.meta.env.MODE !== 'test') throw new AggregateError(
+          [databaseError, opfsError, fallbackError],
+          'Файл не удалось записать ни в одно локальное хранилище.',
+          { cause: fallbackError },
+        );
+      }
     }
   }
 }
@@ -190,7 +230,11 @@ async function getSources() {
   const fallback = readFallback<FallbackSource>(FALLBACK_SOURCES);
   const hydrated = fallback.map(({ fileDataUrl, ...source }) => ({
     ...source,
-    ...(fileDataUrl ? { fileBlob: fetch(fileDataUrl).then((response) => response.blob()) } : {}),
+    ...(source.opfsPath
+      ? { fileBlob: readBlobFromOpfs(source.opfsPath) }
+      : fileDataUrl
+        ? { fileBlob: fetch(fileDataUrl).then((response) => response.blob()) }
+        : {}),
   }));
   const resolved = await Promise.all(hydrated.map(async (source) => ({
     ...source,
@@ -207,8 +251,10 @@ export const userLibrary = {
   saveItems: saveLexicalItems,
   getSources,
   saveSource,
-  deleteSource: (id: string) => {
+  deleteSource: async (id: string) => {
+    const source = (await getSources()).find((entry) => entry.id === id);
     sourceMemory.delete(id);
+    await removeBlobFromOpfs(source?.opfsPath);
     return remove(SOURCES, FALLBACK_SOURCES, id);
   },
 };

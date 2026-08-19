@@ -32,6 +32,7 @@ export interface UserLexiconSource {
   createdAt: string;
   updatedAt: string;
   fileBlob?: Blob;
+  opfsPath?: string;
   mimeType?: string;
   format?: string;
   teachingMaterial?: string | null;
