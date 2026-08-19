@@ -49,6 +49,17 @@ describe('final student flow and UI correction', () => {
     await waitFor(async () => expect((await userLibrary.getItems()).some((item) => item.german === 'Straße' && item.article === 'die')).toBe(true));
   }, 20_000);
 
+  it('saves arbitrary lexicon even when the localStorage mirror is corrupted', async () => {
+    localStorage.setItem('lexicraft:user-lexicon:v1', '{broken');
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Добавить свою лексику' }));
+    fireEvent.change(screen.getByPlaceholderText(/der Apfel/), { target: { value: 'ja — да' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Проверить слово' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Сохранить в мою лексику' }));
+    await waitFor(async () => expect(await userLibrary.getItems()).toEqual(expect.arrayContaining([expect.objectContaining({ german: 'ja', russian: 'да' })])));
+    expect(screen.getByRole('status')).toHaveTextContent('Сохранено: 1 лексическая единица');
+  });
+
   it('keeps an unreadable selected PDF in My Sources', async () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: 'Добавить свою лексику' }));

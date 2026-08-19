@@ -10,6 +10,15 @@ const SOURCES = 'sources';
 const FALLBACK_ITEMS = 'lexicraft:user-lexicon:v1';
 const FALLBACK_SOURCES = 'lexicraft:user-sources:v1';
 
+function readFallback<T>(key: string): T[] {
+  try {
+    const value: unknown = JSON.parse(localStorage.getItem(key) ?? '[]');
+    return Array.isArray(value) ? value as T[] : [];
+  } catch {
+    return [];
+  }
+}
+
 function openDatabase() {
   return new Promise<IDBDatabase>((resolve, reject) => {
     const request = indexedDB.open(DB_NAME, DB_VERSION);
@@ -34,17 +43,17 @@ async function all<T>(storeName: string, fallbackKey: string, includeFallback = 
       request.onerror = () => reject(request.error);
     });
     if (!includeFallback) return stored;
-    const fallback = JSON.parse(localStorage.getItem(fallbackKey) ?? '[]') as Array<T & { id: string }>;
+    const fallback = readFallback<T & { id: string }>(fallbackKey);
     const merged = new Map(stored.map((value) => [String((value as { id: string }).id), value]));
     fallback.forEach((value) => merged.set(String(value.id), value));
     return [...merged.values()];
   } catch {
-    return JSON.parse(localStorage.getItem(fallbackKey) ?? '[]') as T[];
+    return readFallback<T>(fallbackKey);
   }
 }
 
 function mergeIntoFallback<T>(fallbackKey: string, values: T[]) {
-  const current = JSON.parse(localStorage.getItem(fallbackKey) ?? '[]') as Array<Record<string, unknown>>;
+  const current = readFallback<Record<string, unknown>>(fallbackKey);
   const byId = new Map(current.map((value) => [String(value.id), value]));
   values.forEach((value) => byId.set(String((value as { id: string }).id), value as Record<string, unknown>));
   localStorage.setItem(fallbackKey, JSON.stringify([...byId.values()]));
@@ -67,7 +76,14 @@ async function putMany<T>(
       transaction.onerror = () => reject(transaction.error);
       transaction.onabort = () => reject(transaction.error ?? new Error('Запись в IndexedDB прервана.'));
     });
-    if (mirrorLocally) mergeIntoFallback(fallbackKey, values);
+    if (mirrorLocally) {
+      try {
+        mergeIntoFallback(fallbackKey, values);
+      } catch {
+        // IndexedDB is authoritative; an unavailable metadata mirror must not
+        // turn a successful persistent save into a UI failure.
+      }
+    }
   } catch (error) {
     if (!allowFallback) throw error;
     mergeIntoFallback(fallbackKey, values);
@@ -124,7 +140,7 @@ async function saveSource(value: UserLexiconSource) {
 
 async function getSources() {
   const stored = await all<UserLexiconSource>(SOURCES, FALLBACK_SOURCES);
-  const fallback = JSON.parse(localStorage.getItem(FALLBACK_SOURCES) ?? '[]') as FallbackSource[];
+  const fallback = readFallback<FallbackSource>(FALLBACK_SOURCES);
   const hydrated = fallback.map(({ fileDataUrl, ...source }) => ({
     ...source,
     ...(fileDataUrl ? { fileBlob: fetch(fileDataUrl).then((response) => response.blob()) } : {}),
