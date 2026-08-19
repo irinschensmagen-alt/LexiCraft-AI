@@ -30,7 +30,7 @@ describe('German school teacher UI', () => {
 
   it('lists the uploaded Duden dictionary as a reference lexical source', () => {
     render(<App />);
-    const collection = screen.getByLabelText('Коллекция');
+    const collection = screen.getByLabelText('Учебник / коллекция');
     expect(within(collection).getByRole('option', { name: /Duden\. Das Stilwörterbuch/ })).toBeInTheDocument();
     fireEvent.change(collection, { target: { value: 'duden' } });
     expect(screen.getByText(/Справочный словарь добавлен в каталог/)).toBeInTheDocument();
@@ -41,7 +41,7 @@ describe('German school teacher UI', () => {
     fireEvent.change(screen.getByLabelText('Траектория'), {
       target: { value: 'de_second_foreign' },
     });
-    expect(screen.getByLabelText('Коллекция')).toHaveValue('horizonte');
+    expect(screen.getByLabelText('Учебник / коллекция')).toHaveValue('horizonte');
     expect(screen.getByText('Горизонты · 5 класс')).toBeInTheDocument();
     expect(screen.getByLabelText('Тематическая область')).toHaveValue(
       'horizonte-5-kennenlernen',
@@ -101,7 +101,7 @@ describe('German school teacher UI', () => {
 
   it('requires vocabulary and then shows three runnable control formats', () => {
     render(<App />);
-    fireEvent.change(screen.getByLabelText('Коллекция'), {
+    fireEvent.change(screen.getByLabelText('Учебник / коллекция'), {
       target: { value: 'lexicraft' },
     });
     const proceed = screen.getByRole('button', { name: /Перейти к контролю/ });
