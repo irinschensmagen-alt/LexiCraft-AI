@@ -382,6 +382,22 @@ export function LexicalSelection({
   }
   return (
     <>
+      <section className="positioning" aria-label="О LexiCraft AI">
+        <div>
+          <h1>LexiCraft AI</h1>
+          <h2>Конструктор контроля лексических знаний</h2>
+          <p className="positioning-meta">
+            <strong>2–11 классы</strong>
+            <span aria-hidden="true"> | </span>
+            <span>от «ИгроМир в сундучке»</span>
+          </p>
+        </div>
+        <p className="positioning-note">
+          Выберите готовую тематическую базу, официальный Goethe-список или
+          добавьте собственную лексику. Отсутствующие в источнике данные
+          система не придумывает.
+        </p>
+      </section>
       <div className="selection-layout">
         <aside className="selection-filters">
           <div className="step-title">
