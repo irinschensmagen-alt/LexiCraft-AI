@@ -1757,6 +1757,14 @@ select:hover,
   display: grid;
   gap: 14px;
 }
+.page-number-field {
+  padding: 12px;
+  border: 1px solid #b9d7c9;
+  border-radius: 12px;
+  background: #f2f8f5;
+}
+.page-number-field > span { font-size: 1rem; font-weight: 800; }
+.page-number-field small { color: #536b63; line-height: 1.4; }
 .import-preview input,
 .import-preview select {
   min-width: 110px;

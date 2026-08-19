@@ -333,14 +333,15 @@ export function UserLexiconManager({
               <>
                 <p>Страниц в PDF: {pageCount}</p>
                 <label className="field"><span>Где находится нужная лексика?</span><select value={locationKind} onChange={(event) => setLocationKind(event.target.value as NonNullable<UserLexiconSource['locationKind']>)}><option value="whole">Весь документ</option><option value="pages">Страница / страницы</option><option value="exercise">Номер задания</option><option value="table">Таблица</option><option value="wortschatz">Словарный список / Wortschatz</option><option value="figure">Рисунок с подписями</option><option value="selection">Выделенный фрагмент</option><option value="other">Другое</option></select></label>
-                <label className="field">
-                  <span>{locationKind === 'whole' ? 'Будут обработаны все страницы' : 'Страница / страницы'}</span>
+                <label className="field page-number-field">
+                  <span>{locationKind === 'whole' ? 'Будут обработаны все страницы' : 'Номер страницы или диапазон'}</span>
                   <input
                     value={pdfPages}
                     onChange={(event) => setPdfPages(event.target.value)}
                     placeholder="12, 15, 18-20"
                     disabled={locationKind === 'whole'}
                   />
+                  {locationKind !== 'whole' && <small>Например: 8 или 8–12. Будут показаны слова только с указанных страниц.</small>}
                 </label>
                 {!['whole','pages'].includes(locationKind ?? '') && <label className="field"><span>{locationKind === 'exercise' ? 'Номер задания' : locationKind === 'table' ? 'Номер / описание таблицы' : locationKind === 'figure' ? 'Описание рисунка' : 'Описание фрагмента'}</span><input value={locationDetails} onChange={(event) => setLocationDetails(event.target.value)} placeholder={locationKind === 'exercise' ? 'например, 6b' : ''} /></label>}
                 <button type="button" onClick={() => void extractPdf()}>
