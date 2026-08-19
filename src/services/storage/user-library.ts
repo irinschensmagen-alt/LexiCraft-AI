@@ -22,6 +22,12 @@ function readFallback<T>(key: string): T[] {
 function openDatabase() {
   return new Promise<IDBDatabase>((resolve, reject) => {
     const request = indexedDB.open(DB_NAME, DB_VERSION);
+    let settled = false;
+    const timer = window.setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      reject(new Error('Локальная база данных не ответила вовремя.'));
+    }, 3000);
     request.onupgradeneeded = () => {
       const db = request.result;
       if (!db.objectStoreNames.contains(ITEMS))
@@ -29,8 +35,27 @@ function openDatabase() {
       if (!db.objectStoreNames.contains(SOURCES))
         db.createObjectStore(SOURCES, { keyPath: 'id' });
     };
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
+    request.onsuccess = () => {
+      if (settled) {
+        request.result.close();
+        return;
+      }
+      settled = true;
+      clearTimeout(timer);
+      resolve(request.result);
+    };
+    request.onerror = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      reject(request.error);
+    };
+    request.onblocked = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      reject(new Error('Локальная база данных заблокирована другой вкладкой.'));
+    };
   });
 }
 
@@ -57,6 +82,28 @@ function mergeIntoFallback<T>(fallbackKey: string, values: T[]) {
   const byId = new Map(current.map((value) => [String(value.id), value]));
   values.forEach((value) => byId.set(String((value as { id: string }).id), value as Record<string, unknown>));
   localStorage.setItem(fallbackKey, JSON.stringify([...byId.values()]));
+}
+
+function compactSourceFallback() {
+  const sources = readFallback<FallbackSource>(FALLBACK_SOURCES).map((source) => {
+    const metadata = { ...source };
+    delete metadata.fileDataUrl;
+    return metadata;
+  });
+  try {
+    localStorage.setItem(FALLBACK_SOURCES, JSON.stringify(sources));
+  } catch {
+    localStorage.removeItem(FALLBACK_SOURCES);
+  }
+}
+
+async function saveLexicalItems(values: StructuredLexicalItem[]) {
+  try {
+    await putMany(ITEMS, FALLBACK_ITEMS, values, true);
+  } catch {
+    compactSourceFallback();
+    mergeIntoFallback(FALLBACK_ITEMS, values);
+  }
 }
 
 async function putMany<T>(
@@ -157,8 +204,7 @@ async function getSources() {
 
 export const userLibrary = {
   getItems: () => all<StructuredLexicalItem>(ITEMS, FALLBACK_ITEMS, true),
-  saveItems: (values: StructuredLexicalItem[]) =>
-    putMany(ITEMS, FALLBACK_ITEMS, values, true),
+  saveItems: saveLexicalItems,
   getSources,
   saveSource,
   deleteSource: (id: string) => {
