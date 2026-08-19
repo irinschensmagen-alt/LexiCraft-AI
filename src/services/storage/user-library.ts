@@ -199,6 +199,22 @@ function blobAsDataUrl(blob: Blob) {
 
 async function saveSource(value: UserLexiconSource) {
   sourceMemory.set(value.id, value);
+  if (value.fileBlob && value.fileBlob.size > 4 * 1024 * 1024) {
+    try {
+      const { fileBlob, ...metadata } = value;
+      const opfsPath = await saveBlobToOpfs(value.id, fileBlob);
+      const persisted: UserLexiconSource = { ...metadata, opfsPath };
+      compactSourceFallback();
+      try {
+        await putMany(SOURCES, FALLBACK_SOURCES, [persisted], false, false);
+      } catch {
+        mergeIntoFallback(FALLBACK_SOURCES, [persisted]);
+      }
+      return;
+    } catch {
+      // Continue with IndexedDB/Data URL storage in browsers without OPFS.
+    }
+  }
   try {
     await putMany(SOURCES, FALLBACK_SOURCES, [value], false, false);
   } catch (databaseError) {
@@ -228,22 +244,19 @@ async function saveSource(value: UserLexiconSource) {
 async function getSources() {
   const stored = await all<UserLexiconSource>(SOURCES, FALLBACK_SOURCES);
   const fallback = readFallback<FallbackSource>(FALLBACK_SOURCES);
-  const hydrated = fallback.map(({ fileDataUrl, ...source }) => ({
-    ...source,
-    ...(source.opfsPath
-      ? { fileBlob: readBlobFromOpfs(source.opfsPath) }
-      : fileDataUrl
-        ? { fileBlob: fetch(fileDataUrl).then((response) => response.blob()) }
-        : {}),
+  const byId = new Map<string, UserLexiconSource | FallbackSource>();
+  stored.forEach((source) => byId.set(source.id, source));
+  fallback.forEach((source) => byId.set(source.id, source));
+  const resolved = await Promise.all([...byId.values()].map(async (source) => {
+    if ('fileBlob' in source && source.fileBlob) return source as UserLexiconSource;
+    if (source.opfsPath) return { ...source, fileBlob: await readBlobFromOpfs(source.opfsPath) } as UserLexiconSource;
+    const fileDataUrl = 'fileDataUrl' in source ? source.fileDataUrl : undefined;
+    if (fileDataUrl) return { ...source, fileBlob: await (await fetch(fileDataUrl)).blob() } as UserLexiconSource;
+    return source as UserLexiconSource;
   }));
-  const resolved = await Promise.all(hydrated.map(async (source) => ({
-    ...source,
-    ...(source.fileBlob ? { fileBlob: await source.fileBlob } : {}),
-  }))) as UserLexiconSource[];
-  const byId = new Map(stored.map((source) => [source.id, source]));
-  resolved.forEach((source) => byId.set(source.id, source));
-  sourceMemory.forEach((source) => byId.set(source.id, source));
-  return [...byId.values()];
+  const hydratedById = new Map(resolved.map((source) => [source.id, source]));
+  sourceMemory.forEach((source) => hydratedById.set(source.id, source));
+  return [...hydratedById.values()];
 }
 
 export const userLibrary = {
