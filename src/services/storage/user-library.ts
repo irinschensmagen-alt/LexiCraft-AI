@@ -25,20 +25,38 @@ function openDatabase() {
   });
 }
 
-async function all<T>(storeName: string, fallbackKey: string): Promise<T[]> {
+async function all<T>(storeName: string, fallbackKey: string, includeFallback = false): Promise<T[]> {
   try {
     const db = await openDatabase();
-    return await new Promise<T[]>((resolve, reject) => {
+    const stored = await new Promise<T[]>((resolve, reject) => {
       const request = db.transaction(storeName).objectStore(storeName).getAll();
       request.onsuccess = () => resolve(request.result as T[]);
       request.onerror = () => reject(request.error);
     });
+    if (!includeFallback) return stored;
+    const fallback = JSON.parse(localStorage.getItem(fallbackKey) ?? '[]') as Array<T & { id: string }>;
+    const merged = new Map(stored.map((value) => [String((value as { id: string }).id), value]));
+    fallback.forEach((value) => merged.set(String(value.id), value));
+    return [...merged.values()];
   } catch {
     return JSON.parse(localStorage.getItem(fallbackKey) ?? '[]') as T[];
   }
 }
 
-async function putMany<T>(storeName: string, fallbackKey: string, values: T[]) {
+function mergeIntoFallback<T>(fallbackKey: string, values: T[]) {
+  const current = JSON.parse(localStorage.getItem(fallbackKey) ?? '[]') as Array<Record<string, unknown>>;
+  const byId = new Map(current.map((value) => [String(value.id), value]));
+  values.forEach((value) => byId.set(String((value as { id: string }).id), value as Record<string, unknown>));
+  localStorage.setItem(fallbackKey, JSON.stringify([...byId.values()]));
+}
+
+async function putMany<T>(
+  storeName: string,
+  fallbackKey: string,
+  values: T[],
+  mirrorLocally = false,
+  allowFallback = true,
+) {
   try {
     const db = await openDatabase();
     await new Promise<void>((resolve, reject) => {
@@ -47,17 +65,12 @@ async function putMany<T>(storeName: string, fallbackKey: string, values: T[]) {
       values.forEach((value) => store.put(value));
       transaction.oncomplete = () => resolve();
       transaction.onerror = () => reject(transaction.error);
+      transaction.onabort = () => reject(transaction.error ?? new Error('Запись в IndexedDB прервана.'));
     });
-  } catch {
-    const current = await all<Record<string, unknown>>(storeName, fallbackKey);
-    const byId = new Map(current.map((value) => [String(value.id), value]));
-    values.forEach((value) =>
-      byId.set(
-        String((value as { id: string }).id),
-        value as Record<string, unknown>,
-      ),
-    );
-    localStorage.setItem(fallbackKey, JSON.stringify([...byId.values()]));
+    if (mirrorLocally) mergeIntoFallback(fallbackKey, values);
+  } catch (error) {
+    if (!allowFallback) throw error;
+    mergeIntoFallback(fallbackKey, values);
   }
 }
 
@@ -81,12 +94,49 @@ async function remove(storeName: string, fallbackKey: string, id: string) {
   }
 }
 
+type FallbackSource = Omit<UserLexiconSource, 'fileBlob'> & { fileDataUrl?: string };
+
+function blobAsDataUrl(blob: Blob) {
+  return new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
+}
+
+async function saveSource(value: UserLexiconSource) {
+  try {
+    await putMany(SOURCES, FALLBACK_SOURCES, [value], false, false);
+  } catch (databaseError) {
+    if (!value.fileBlob) throw databaseError;
+    const { fileBlob, ...metadata } = value;
+    const fallback: FallbackSource = { ...metadata, fileDataUrl: await blobAsDataUrl(fileBlob) };
+    mergeIntoFallback(FALLBACK_SOURCES, [fallback]);
+  }
+}
+
+async function getSources() {
+  const stored = await all<UserLexiconSource>(SOURCES, FALLBACK_SOURCES);
+  const fallback = JSON.parse(localStorage.getItem(FALLBACK_SOURCES) ?? '[]') as FallbackSource[];
+  const hydrated = fallback.map(({ fileDataUrl, ...source }) => ({
+    ...source,
+    ...(fileDataUrl ? { fileBlob: fetch(fileDataUrl).then((response) => response.blob()) } : {}),
+  }));
+  const resolved = await Promise.all(hydrated.map(async (source) => ({
+    ...source,
+    ...(source.fileBlob ? { fileBlob: await source.fileBlob } : {}),
+  }))) as UserLexiconSource[];
+  const byId = new Map(stored.map((source) => [source.id, source]));
+  resolved.forEach((source) => byId.set(source.id, source));
+  return [...byId.values()];
+}
+
 export const userLibrary = {
-  getItems: () => all<StructuredLexicalItem>(ITEMS, FALLBACK_ITEMS),
+  getItems: () => all<StructuredLexicalItem>(ITEMS, FALLBACK_ITEMS, true),
   saveItems: (values: StructuredLexicalItem[]) =>
-    putMany(ITEMS, FALLBACK_ITEMS, values),
-  getSources: () => all<UserLexiconSource>(SOURCES, FALLBACK_SOURCES),
-  saveSource: (value: UserLexiconSource) =>
-    putMany(SOURCES, FALLBACK_SOURCES, [value]),
+    putMany(ITEMS, FALLBACK_ITEMS, values, true),
+  getSources,
+  saveSource,
   deleteSource: (id: string) => remove(SOURCES, FALLBACK_SOURCES, id),
 };

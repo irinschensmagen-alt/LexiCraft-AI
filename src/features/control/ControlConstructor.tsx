@@ -197,6 +197,7 @@ export function ControlConstructor({
       previewCompleted: false,
       createdAt: new Date().toISOString(),
       deadline: null,
+      attemptPolicy: format === 'gameExercise' ? 'teacherAllowsRetry' : 'oneAttempt',
     };
     saveAssignment(assignment);
     onPreview(assignment);

@@ -8,6 +8,7 @@ import type {
 import type { VocabularyItem } from '../domain/vocabulary/vocabulary.types';
 import { AssignmentPlayer } from '../features/runtime/AssignmentPlayer';
 import { answerKeyGenerator } from '../services/answer-key-generator';
+import { saveClass } from '../services/classroom-repository';
 import { DEFAULT_GRADING_SCALE } from '../services/lexical-control/evaluation';
 import {
   getAssignment,
@@ -169,21 +170,17 @@ describe('runnable control assignments', () => {
   });
 
   it('stores a real student submission with percentage and grade', () => {
-    const published = assignment('dictationRuDe', 'published');
+    saveClass({ id: 'class-5g', title: '5Г', grade: 5, createdAt: '2026-08-19T00:00:00.000Z', students: [{ id: 'student-anna', surname: 'Иванова', name: 'Анна', code: 'ANNA1234', token: 'anna-token', active: true }] });
+    const published = { ...assignment('dictationRuDe', 'published'), classId: 'class-5g', studentIds: ['student-anna'] };
     saveAssignment(published);
     render(
       <AssignmentPlayer
         assignment={published}
         mode="student"
+        fixedStudentId="student-anna"
         onBack={vi.fn()}
       />,
     );
-    fireEvent.change(screen.getByLabelText('Фамилия'), {
-      target: { value: 'Иванова' },
-    });
-    fireEvent.change(screen.getByLabelText('Имя'), {
-      target: { value: 'Анна' },
-    });
     fireEvent.click(screen.getByRole('button', { name: 'Начать задание' }));
     fireEvent.click(
       screen.getByRole('button', { name: 'Завершить и отправить' }),
@@ -191,6 +188,9 @@ describe('runnable control assignments', () => {
     const [result] = getStudentResults();
     expect(result).toMatchObject({
       assignmentId: published.id,
+      studentId: 'student-anna',
+      classId: 'class-5g',
+      deviceMode: 'remote',
       surname: 'Иванова',
       name: 'Анна',
       percentage: 0,

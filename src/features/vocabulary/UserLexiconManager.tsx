@@ -32,6 +32,7 @@ export function UserLexiconManager({
   const [message, setMessage] = useState('');
   const [locationKind, setLocationKind] = useState<NonNullable<UserLexiconSource['locationKind']>>('pages');
   const [locationDetails, setLocationDetails] = useState('');
+  const [entryKind, setEntryKind] = useState<'single' | 'list'>('single');
 
   useEffect(() => {
     void userLibrary.getSources().then(setSources);
@@ -41,7 +42,7 @@ export function UserLexiconManager({
     const normalized = items.map((item) => ({
       ...item,
       importStatus:
-        item.importStatus ?? (item.russian ? 'parsed' : 'needsReview'),
+        item.importStatus ?? 'parsed',
     }));
     setPreview(normalized);
     setIncluded(new Set(normalized.map((item) => item.id)));
@@ -58,25 +59,48 @@ export function UserLexiconManager({
   async function chooseFile(value: File | null) {
     if (!value) return;
     setFile(value);
-    setMessage('');
-    if (value.name.toLowerCase().endsWith('.pdf')) {
+    setPreview([]);
+    setPageCount(null);
+    setMessage(`Файл выбран: ${value.name}`);
+  }
+
+  async function storeSelectedFile(value: File) {
+    const now = new Date().toISOString();
+    const sourceId = `source-${value.name.toLocaleLowerCase().replace(/[^a-zа-яё0-9]+/gi, '-')}`;
+    const existing = (await userLibrary.getSources()).find((source) => source.id === sourceId);
+    await userLibrary.saveSource({ id: sourceId, name: existing?.name ?? value.name, originalFileName: value.name, sourceLabel: 'Пользовательский документ', grade: existing?.grade ?? null, processedPages: existing?.processedPages ?? [], extractedItemIds: existing?.extractedItemIds ?? [], createdAt: existing?.createdAt ?? now, updatedAt: now, fileBlob: value, mimeType: value.type, format: value.name.split('.').pop()?.toUpperCase() ?? '', teachingMaterial: existing?.teachingMaterial ?? null, processedTasks: existing?.processedTasks ?? [], locationKind: existing?.locationKind ?? locationKind });
+    const stored = (await userLibrary.getSources()).find((source) => source.id === sourceId);
+    if (!(stored?.fileBlob instanceof Blob) || stored.fileBlob.size !== value.size) {
+      throw new Error('Файл не прошёл контрольную проверку после записи.');
+    }
+    setSources(await userLibrary.getSources());
+  }
+
+  async function uploadSelectedFile() {
+    if (!file) return;
+    try {
+      await storeSelectedFile(file);
+    } catch {
+      setMessage('Файл не удалось сохранить в локальную библиотеку.');
+      return;
+    }
+    setMessage('Файл загружен и сохранён в «Мои источники».');
+    if (file.name.toLowerCase().endsWith('.pdf')) {
       try {
-        const info = await inspectPdf(value);
+        const info = await inspectPdf(file);
         setPageCount(info.pageCount);
         setPdfPages(`1-${Math.min(3, info.pageCount)}`);
       } catch {
-        setMessage('PDF не удалось открыть. Файл не изменён и не сохранён.');
+        setMessage('Файл сохранён, но автоматическое извлечение текста для этого документа не удалось. Попробуйте другую страницу, текстовый PDF или ручную вставку списка.');
       }
       return;
     }
     try {
-      const result = await importUserFile(value);
+      const result = await importUserFile(file);
       showPreview(result.items);
-      setMessage(`Извлечено: ${result.items.length}. Проверьте записи.`);
+      setMessage(`Файл загружен. Извлечено: ${result.items.length}. Проверьте записи.`);
     } catch (error) {
-      setMessage(
-        error instanceof Error ? error.message : 'Файл не удалось обработать.',
-      );
+      setMessage(`Файл сохранён, но parser не смог извлечь лексику: ${error instanceof Error ? error.message : 'неизвестная ошибка'}`);
     }
   }
 
@@ -86,6 +110,9 @@ export function UserLexiconManager({
       const pages = locationKind === 'whole' ? Array.from({ length: pageCount }, (_, index) => index + 1) : parsePageRange(pdfPages, pageCount);
       const result = await extractPdfPages(file, pages);
       showPreview(result.items);
+      const saved = (await userLibrary.getSources()).find((source) => source.originalFileName === file.name);
+      if (saved) await userLibrary.saveSource({ ...saved, processedPages: [...new Set([...saved.processedPages, ...pages])].sort((a, b) => a - b), processedTasks: locationDetails.trim() ? [...new Set([...(saved.processedTasks ?? []), locationDetails.trim()])] : (saved.processedTasks ?? []), locationKind, updatedAt: new Date().toISOString() });
+      setSources(await userLibrary.getSources());
       setMessage(
         `Из страниц ${pages.join(', ')} извлечено ${result.items.length} записей.`,
       );
@@ -113,16 +140,34 @@ export function UserLexiconManager({
   async function save() {
     const selected = preview
       .filter((item) => included.has(item.id))
+      .filter((item) => item.german.trim())
       .map((item) => ({
         ...item,
-        importStatus: item.russian
-          ? ('verified' as const)
-          : ('needsReview' as const),
+        german: item.german.trim(),
+        russian: item.russian?.trim() ?? '',
+        importStatus: 'verified' as const,
       }));
-    await userLibrary.saveItems(selected);
+    if (!selected.length) {
+      setMessage('Выберите хотя бы одну запись с заполненным немецким словом.');
+      return;
+    }
+    try {
+      await userLibrary.saveItems(selected);
+      const savedIds = new Set((await userLibrary.getItems()).map((item) => item.id));
+      if (selected.some((item) => !savedIds.has(item.id))) {
+        throw new Error('Контрольная проверка сохранения не пройдена.');
+      }
+    } catch (error) {
+      setMessage(`Не удалось сохранить лексику: ${error instanceof Error ? error.message : 'ошибка локального хранилища'}`);
+      return;
+    }
     if (file) {
       const now = new Date().toISOString();
-      const pages = pageCount ? parsePageRange(pdfPages, pageCount) : [];
+      const pages = pageCount
+        ? locationKind === 'whole'
+          ? Array.from({ length: pageCount }, (_, index) => index + 1)
+          : parsePageRange(pdfPages, pageCount)
+        : [];
       const sourceId = `source-${file.name.toLocaleLowerCase().replace(/[^a-zа-яё0-9]+/gi, '-')}`;
       const existing = (await userLibrary.getSources()).find(
         (source) => source.id === sourceId,
@@ -153,13 +198,20 @@ export function UserLexiconManager({
       };
       await userLibrary.saveSource(source);
     }
-    onSaved(selected, `Сохранено: ${selected.length} лексических единиц.`);
+    setSources(await userLibrary.getSources());
+    onSaved(
+      selected,
+      selected.length === 1
+        ? 'Сохранено: 1 лексическая единица'
+        : `Сохранено: ${selected.length} лексических единиц`,
+    );
   }
 
   async function deleteSource(id: string) {
     if (!window.confirm('Удалить сохранённый источник? Это действие нельзя отменить.')) return;
     await userLibrary.deleteSource(id);
     setSources(await userLibrary.getSources());
+    setMessage('Файл удалён.');
   }
   function downloadSource(source: UserLexiconSource) {
     if (!source.fileBlob) {
@@ -172,6 +224,7 @@ export function UserLexiconManager({
     link.download = source.originalFileName;
     link.click();
     URL.revokeObjectURL(url);
+    setMessage('Файл скачан.');
   }
   async function reopenSource(source: UserLexiconSource) {
     if (!source.fileBlob) {
@@ -189,12 +242,14 @@ export function UserLexiconManager({
     setFile(restored);
     setMode('upload');
     if (restored.name.toLowerCase().endsWith('.pdf')) {
-      const info = await inspectPdf(restored);
-      setPageCount(info.pageCount);
-      setPdfPages('');
-      setMessage(
-        'Укажите другие страницы: повторная загрузка PDF не требуется.',
-      );
+      try {
+        const info = await inspectPdf(restored);
+        setPageCount(info.pageCount);
+        setPdfPages('');
+        setMessage('Файл открыт. Укажите страницы: повторная загрузка PDF не требуется.');
+      } catch {
+        setMessage('Файл открыт из «Моих источников», но parser не может извлечь текст. Файл сохранён и доступен для скачивания.');
+      }
     }
   }
   async function renameSource(source: UserLexiconSource) {
@@ -238,16 +293,26 @@ export function UserLexiconManager({
         </div>
         {mode === 'paste' && !preview.length && (
           <>
+            <div className="modal-tabs" aria-label="Способ ручного добавления">
+              <button type="button" className={entryKind === 'single' ? 'selected' : ''} onClick={() => setEntryKind('single')}>Отдельное слово</button>
+              <button type="button" className={entryKind === 'list' ? 'selected' : ''} onClick={() => setEntryKind('list')}>Список слов</button>
+            </div>
+            <label className="field">
+              <span>{entryKind === 'single' ? 'Введите одно слово или выражение' : 'Введите каждую лексическую единицу с новой строки'}</span>
             <textarea
               value={input}
-              onChange={(event) => setInput(event.target.value)}
-              rows={9}
+              onChange={(event) => {
+                setInput(event.target.value);
+                if (/\r?\n/.test(event.target.value)) setEntryKind('list');
+              }}
+              rows={entryKind === 'single' ? 3 : 9}
               placeholder={
-                'der Apfel — яблоко\ndie Birne — груша\nessen — есть'
+                entryKind === 'single' ? 'der Apfel — яблоко' : 'der Apfel — яблоко\ndie Birne — груша\nessen — есть'
               }
             />
+            </label>
             <button type="button" disabled={!input.trim()} onClick={parseText}>
-              Разобрать и показать preview
+              {entryKind === 'single' ? 'Проверить слово' : 'Разобрать список и показать preview'}
             </button>
           </>
         )}
@@ -257,13 +322,13 @@ export function UserLexiconManager({
               Выбрать файл
               <input
                 type="file"
-                accept=".txt,.csv,.tsv,.xlsx,.xls,.pdf"
                 onChange={(event) =>
                   void chooseFile(event.target.files?.[0] ?? null)
                 }
               />
             </label>
-            {file && <strong>{file.name}</strong>}
+            <p className="supported-formats">Сохранить можно файл любого формата. Автоматическое извлечение: TXT, CSV, TSV, XLS, XLSX, JSON и PDF с текстовым слоем.</p>
+            {file && <><strong>{file.name}</strong><div className="modal-actions"><button className="primary-action" type="button" onClick={() => void uploadSelectedFile()}>Загрузить</button><button type="button" onClick={() => void storeSelectedFile(file).then(() => setMessage('Файл сохранён в «Мои источники».')).catch(() => setMessage('Файл не удалось сохранить в локальную библиотеку.'))}>Сохранить файл</button></div></>}
             {pageCount && (
               <>
                 <p>Страниц в PDF: {pageCount}</p>

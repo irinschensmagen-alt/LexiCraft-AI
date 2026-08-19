@@ -32,6 +32,7 @@ export interface RuntimeAssignment {
   previewCompleted: boolean;
   createdAt: string;
   deadline: string | null;
+  attemptPolicy?: 'oneAttempt' | 'teacherAllowsRetry' | 'unlimitedTraining';
 }
 export interface RuntimeAnswer {
   taskId: string;
@@ -46,6 +47,7 @@ export interface RuntimeResult {
   attemptId?: string;
   studentId: string;
   assignmentId: string;
+  classId: string;
   surname: string;
   name: string;
   correct: number;
@@ -63,8 +65,9 @@ export interface RuntimeResult {
   status: 'submitted' | 'checked' | 'remediationAssigned';
   teacherComment?: string;
   gradingScale: GradeThreshold[];
+  deviceMode: 'remote' | 'teacherDevice';
 }
-export type PlayerMode = 'preview' | 'student';
+export type PlayerMode = 'preview' | 'student' | 'teacherDevice';
 export const taskTypeForTemplate = (
   template: RunnableTemplate,
 ): GeneratedTaskType =>

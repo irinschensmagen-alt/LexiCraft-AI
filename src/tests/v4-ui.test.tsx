@@ -28,6 +28,14 @@ describe('German school teacher UI', () => {
     ).toBeInTheDocument();
   });
 
+  it('lists the uploaded Duden dictionary as a reference lexical source', () => {
+    render(<App />);
+    const collection = screen.getByLabelText('Коллекция');
+    expect(within(collection).getByRole('option', { name: /Duden\. Das Stilwörterbuch/ })).toBeInTheDocument();
+    fireEvent.change(collection, { target: { value: 'duden' } });
+    expect(screen.getByText(/Справочный словарь добавлен в каталог/)).toBeInTheDocument();
+  });
+
   it('shows grade-specific Horizonte vocabulary on the second-foreign path', () => {
     render(<App />);
     fireEvent.change(screen.getByLabelText('Траектория'), {

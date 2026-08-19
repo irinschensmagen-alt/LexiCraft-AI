@@ -16,6 +16,7 @@ import { userLibrary } from '../../services/storage/user-library';
 import { applyLexicalCorrection } from '../../services/lexical-corrections';
 import { LexicalEditor } from './LexicalEditor';
 import { UserLexiconManager } from './UserLexiconManager';
+import { DUDEN_STYLE_REFERENCE } from '../../data/knowledge/duden-reference';
 type SourceMode = 'base' | 'mine' | 'upload' | 'paste';
 type BaseCollection =
   | 'lexicraft'
@@ -23,7 +24,8 @@ type BaseCollection =
   | 'goethe-a2'
   | 'goethe-b1'
   | 'horizonte'
-  | 'wunderkinder';
+  | 'wunderkinder'
+  | 'duden';
 interface HorizonteRecord {
   id: string;
   german: string;
@@ -74,6 +76,7 @@ export interface LexicalSelectionSnapshot {
   selectedItems: VocabularyItem[];
 }
 function toVocabulary(item: StructuredLexicalItem): VocabularyItem {
+  const displayForm = item.article ? `${item.article} ${item.german}` : item.german;
   return {
     id: item.id,
     language: 'de',
@@ -84,10 +87,10 @@ function toVocabulary(item: StructuredLexicalItem): VocabularyItem {
     ...(item.subtheme ? { subtopic: item.subtheme } : {}),
     lexicalUnitType: item.german.includes(' ') ? 'phrase' : 'word',
     lemma: item.german,
-    displayForm: item.german,
-    partOfSpeech: 'other',
-    canonicalForm: item.german,
-    acceptedAnswers: item.acceptedAnswers,
+    displayForm,
+    partOfSpeech: item.article ? 'noun' : 'other',
+    canonicalForm: displayForm,
+    acceptedAnswers: [...new Set([displayForm, ...item.acceptedAnswers])],
     translationsRu: item.russian ? [item.russian] : [],
     difficulty: 1,
     lexicalComplexity: 'basic',
@@ -359,9 +362,12 @@ export function LexicalSelection({
     return true;
   });
   function switchSource(value: SourceMode) {
+    if (value === 'upload' || value === 'paste') {
+      setManagerMode(value);
+      return;
+    }
     setSource(value);
     setSelected(new Set());
-    if (value === 'upload' || value === 'paste') setManagerMode(value);
   }
   function saveImported(structured: StructuredLexicalItem[], message: string) {
     const combined = [
@@ -376,21 +382,6 @@ export function LexicalSelection({
   }
   return (
     <>
-      <section className="positioning">
-        <div>
-          <h1>LexiCraft AI</h1>
-          <div className="positioning-subtitle">
-            <h2>Конструктор контроля лексических знаний</h2>
-            <strong>2–11 классы</strong>
-            <span>от «ИгроМир в сундучке»</span>
-          </div>
-        </div>
-        <p>
-          Выберите готовую тематическую базу, официальный Goethe-список или
-          добавьте собственную лексику. Переводы и темы, отсутствующие в
-          источнике, система не придумывает.
-        </p>
-      </section>
       <div className="selection-layout">
         <aside className="selection-filters">
           <div className="step-title">
@@ -468,7 +459,7 @@ export function LexicalSelection({
           </fieldset>
           {source === 'base' && (
             <label className="field">
-              <span>Коллекция</span>
+              <span>Учебник / коллекция</span>
               <select
                 value={collection}
                 onChange={(e) => {
@@ -491,6 +482,7 @@ export function LexicalSelection({
                     <option value="goethe-b1">Goethe B1 Wortliste</option>
                   </>
                 )}
+                <option value="duden">{DUDEN_STYLE_REFERENCE.title} · справочный источник</option>
               </select>
             </label>
           )}
@@ -555,6 +547,8 @@ export function LexicalSelection({
               <strong>
                 {source === 'mine'
                   ? 'Моя лексика'
+                  : collection === 'duden'
+                    ? DUDEN_STYLE_REFERENCE.title
                   : collection === 'lexicraft'
                     ? 'Авторская база LexiCraft по теме'
                     : collection === 'horizonte'
@@ -564,9 +558,9 @@ export function LexicalSelection({
                       : `Официальный источник ${collection.toUpperCase()}`}
               </strong>
               <span>
-                Найдено: {topicItems.length}. С подтверждённым переводом:{' '}
-                {topicItems.filter((item) => item.translationsRu.length).length}. Без перевода:{' '}
-                {topicItems.filter((item) => !item.translationsRu.length).length}.
+                {collection === 'duden'
+                  ? 'Справочный словарь добавлен в каталог. Используется для проверки значения, сочетаемости и употребления; массовый импорт и автоматический перевод отключены.'
+                  : <>Найдено: {topicItems.length}. С подтверждённым переводом:{' '}{topicItems.filter((item) => item.translationsRu.length).length}. Без перевода:{' '}{topicItems.filter((item) => !item.translationsRu.length).length}.</>}
               </span>
             </div>
             <button type="button" onClick={() => setManagerMode('paste')}>

@@ -71,7 +71,7 @@ export function LexicalEditor({
         <label className="field"><span>Подтема</span><input value={subtopic} onChange={(event) => setSubtopic(event.target.value)} /></label>
         <details className="source-details"><summary>Источник и исходный текст</summary><p>Источник: {item.sourceId}</p><p>Файл: {source?.teachingMaterialSetId ?? source?.sourceId ?? '—'}</p><p>Страница: {source?.page ?? '—'}</p><pre>{item.sourceRawText ?? source?.originalContext ?? '—'}</pre></details>
         <div className="modal-actions">
-          <button type="button" onClick={() => save(true)}>Исключить запись</button>
+          <button type="button" onClick={() => save(true)}>Исключить из набора</button>
           <button type="button" onClick={onClose}>Отмена</button>
           <button className="primary-action" type="button" disabled={!german.trim()} onClick={() => save(false)}>Сохранить исправление</button>
         </div>

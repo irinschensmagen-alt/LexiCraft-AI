@@ -6,7 +6,7 @@ import type {
 } from '../../domain/runtime/runtime.types';
 import { taskTypeForTemplate } from '../../domain/runtime/runtime.types';
 import { seededShuffle } from '../../engines/variant/seeded-random';
-import { getStudent } from '../../services/classroom-repository';
+import { getStudent, getStudentClass } from '../../services/classroom-repository';
 import {
   calculatePercentage,
   calculateSchoolGrade,
@@ -16,6 +16,7 @@ import {
   markPreviewComplete,
   saveAssignment,
   saveStudentResult,
+  getStudentResults,
 } from '../../services/runtime-repository';
 import { answerKeyGenerator } from '../../services/answer-key-generator';
 import { LexicalEditor } from '../vocabulary/LexicalEditor';
@@ -25,11 +26,15 @@ export function AssignmentPlayer({
   mode,
   onBack,
   onPublish,
+  fixedStudentId,
+  onStudentComplete,
 }: {
   assignment: RuntimeAssignment;
   mode: PlayerMode;
   onBack: () => void;
   onPublish?: () => void;
+  fixedStudentId?: string;
+  onStudentComplete?: () => void;
 }) {
   const [assignment, setAssignment] = useState(initialAssignment),
     [editing, setEditing] = useState<(typeof initialAssignment.lexicalItems)[number] | null>(null),
@@ -43,7 +48,12 @@ export function AssignmentPlayer({
     [elapsed, setElapsed] = useState(0),
     [surname, setSurname] = useState(''),
     [name, setName] = useState(''),
-    [studentId, setStudentId] = useState('');
+    [studentId, setStudentId] = useState(fixedStudentId ?? ''),
+    [studentCode, setStudentCode] = useState(''),
+    [identityError, setIdentityError] = useState('');
+  const fixedStudent = fixedStudentId ? getStudent(fixedStudentId) : null;
+  const assignedClass = assignment.studentIds[0] ? getStudentClass(assignment.studentIds[0]) : null;
+  const alreadySubmitted = Boolean(studentId && getStudentResults().some((result) => result.assignmentId === assignment.id && result.studentId === studentId));
   const tasks = assignment.tasks;
   const current = tasks[index];
   function confirmAndPublish() {
@@ -69,6 +79,7 @@ export function AssignmentPlayer({
     return () => window.clearInterval(timer);
   }, [started, finished, startedAt]);
   function start() {
+    if (mode !== 'preview' && !studentId) return;
     setStarted(true);
     setStartedAt(Date.now());
   }
@@ -129,13 +140,17 @@ export function AssignmentPlayer({
         assignment.settings.gradingScale,
       );
     const attemptId = `attempt-${assignment.id}-${Date.now()}`;
+    const student = getStudent(studentId);
+    const schoolClass = getStudentClass(studentId);
+    if (!student || !schoolClass || schoolClass.id !== assignment.classId) return;
     saveStudentResult({
       id: `result-${assignment.id}-${Date.now()}`,
       attemptId,
-      studentId: studentId || `guest-${Date.now().toString(36)}`,
+      studentId,
       assignmentId: assignment.id,
-      surname: surname.trim() || 'Ученик',
-      name: name.trim() || 'Без имени',
+      classId: schoolClass.id,
+      surname: student.surname,
+      name: student.name,
       correct,
       errors: all.length - correct,
       percentage,
@@ -154,6 +169,7 @@ export function AssignmentPlayer({
         .map((answer) => answer.lexicalItemId),
       status: 'checked',
       gradingScale: assignment.settings.gradingScale,
+      deviceMode: mode === 'teacherDevice' ? 'teacherDevice' : 'remote',
     });
   }
   if (!started)
@@ -161,9 +177,10 @@ export function AssignmentPlayer({
       <main className="player-shell">
         <section className="player-card">
           <span className="mode-badge">
-            {mode === 'preview' ? 'Предпросмотр учителя' : 'Работа ученика'}
+            {mode === 'preview' ? 'Предпросмотр учителя' : mode === 'teacherDevice' ? 'Выполнение на устройстве учителя' : 'Работа ученика'}
           </span>
           <h1>{assignment.title}</h1>
+          {mode !== 'preview' && assignedClass && <p><strong>Класс: {assignedClass.title}</strong></p>}
           <p>
             {tasks.length} заданий · сложность:{' '}
             {assignment.settings.difficulty === 'high' ? 'высокая' : 'базовая'}
@@ -184,61 +201,22 @@ export function AssignmentPlayer({
               </dd>
             </div>
           </dl>
-          {mode === 'student' && assignment.studentIds.length > 0 && (
-            <label className="field">
-              <span>Ученик</span>
-              <select
-                value={studentId}
-                onChange={(event) => {
-                  const id = event.target.value;
-                  setStudentId(id);
-                  const student = getStudent(id);
-                  setSurname(student?.surname ?? '');
-                  setName(student?.name ?? '');
-                }}
-              >
-                <option value="">Выберите себя</option>
-                {assignment.studentIds.map((id) => {
-                  const student = getStudent(id);
-                  return student ? (
-                    <option key={id} value={id}>
-                      {student.surname} {student.name}
-                    </option>
-                  ) : null;
-                })}
-              </select>
-            </label>
-          )}
-          {mode === 'student' && assignment.studentIds.length === 0 && (
-            <div className="student-name-fields">
-              <label>
-                Фамилия
-                <input
-                  value={surname}
-                  onChange={(e) => setSurname(e.target.value)}
-                />
-              </label>
-              <label>
-                Имя
-                <input value={name} onChange={(e) => setName(e.target.value)} />
-              </label>
-            </div>
-          )}
+          {fixedStudent && <div className="student-identity"><strong>{fixedStudent.surname} {fixedStudent.name}</strong><span>{getStudentClass(fixedStudent.id)?.title}</span></div>}
+          {mode === 'student' && !fixedStudent && assignment.studentIds.length > 0 && <div className="student-code-entry"><label className="field"><span>Персональный код ученика</span><input value={studentCode} onChange={(event) => setStudentCode(event.target.value.toUpperCase())} /></label><button type="button" onClick={() => { const found = assignment.studentIds.map(getStudent).find((entry) => entry?.code.toUpperCase() === studentCode.trim().toUpperCase()); if (!found) { setIdentityError('Код не найден в списке этого задания.'); return; } setStudentId(found.id); setSurname(found.surname); setName(found.name); setIdentityError(''); }}>Подтвердить код</button>{identityError && <p role="alert">{identityError}</p>}{studentId && <p>Ученик подтверждён: {surname} {name}</p>}</div>}
+          {mode === 'student' && assignment.studentIds.length === 0 && <p className="notice">Задание не назначено классу. Учитель должен выбрать класс и учеников.</p>}
+          {mode !== 'preview' && alreadySubmitted && (assignment.attemptPolicy ?? 'oneAttempt') === 'oneAttempt' && <p role="alert">Работа уже сдана. Повторная попытка запрещена настройкой задания.</p>}
           <button
             className="primary-action"
             type="button"
             disabled={
-              mode === 'student' &&
-              (assignment.studentIds.length
-                ? !studentId
-                : !surname.trim() || !name.trim())
+              mode !== 'preview' && (!studentId || (alreadySubmitted && (assignment.attemptPolicy ?? 'oneAttempt') === 'oneAttempt'))
             }
             onClick={start}
           >
             Начать задание
           </button>
           {mode === 'preview' && <><section className="preview-lexicon"><h2>Лексика assignment</h2>{assignment.lexicalItems.map((item) => <div key={item.id}><span>{item.displayForm} — {item.translationsRu.join('; ') || 'перевод отсутствует'}</span><button type="button" title="Редактировать лексику" aria-label={`Редактировать лексику: ${item.displayForm}`} onClick={() => setEditing(item)}>✏️</button></div>)}</section><div className="preview-final-actions"><button type="button" onClick={onBack}>Вернуться к настройкам</button><button type="button" onClick={start}>Продолжить просмотр</button><button className="primary-action" type="button" onClick={confirmAndPublish}>Подтвердить и создать ссылку</button></div></>}
-          {mode !== 'preview' && <button className="back-button" type="button" onClick={onBack}>Вернуться</button>}
+          {mode === 'teacherDevice' && <button className="back-button" type="button" onClick={() => { if (window.confirm('Вернуться к учителю? Текущие несохранённые ответы будут удалены.')) onBack(); }}>Вернуться к учителю</button>}
           {editing && <LexicalEditor item={editing} onClose={() => setEditing(null)} onSaved={savePreviewLexicalItem} />}
         </section>
       </main>
@@ -289,11 +267,7 @@ export function AssignmentPlayer({
                 Подтвердить и создать ссылку
               </button>
             </div>
-          ) : (
-            <button type="button" onClick={onBack}>
-              Закрыть результат
-            </button>
-          )}
+          ) : mode === 'teacherDevice' ? <button type="button" onClick={onStudentComplete}>Выбрать следующего ученика</button> : <p>Работа отправлена. Эту вкладку можно закрыть.</p>}
         </section>
       </main>
     );
@@ -302,14 +276,14 @@ export function AssignmentPlayer({
   const playerSeed =
     mode === 'preview'
       ? `${assignment.seed}:preview`
-      : `${assignment.seed}:${surname}:${name}`;
+      : `${assignment.seed}:${studentId}`;
   return (
     <main className="player-shell">
       <section className="player-card">
         <header className="player-head">
           <div>
             <span className="mode-badge">
-              {mode === 'preview' ? 'Preview' : 'Ученик'}
+              {mode === 'preview' ? 'Preview' : mode === 'teacherDevice' ? 'Ученик · устройство учителя' : 'Ученик'}
             </span>
             <strong>
               {index + 1} / {tasks.length}

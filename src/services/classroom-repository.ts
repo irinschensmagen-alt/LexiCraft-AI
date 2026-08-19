@@ -1,9 +1,17 @@
 import type { SchoolClass } from '../domain/classroom/classroom.types';
 
 const KEY = 'lexicraft:classes:v1';
+const randomToken = () =>
+  Array.from(crypto.getRandomValues(new Uint8Array(18)), (value) =>
+    value.toString(16).padStart(2, '0'),
+  ).join('');
 function read() {
   try {
-    return JSON.parse(localStorage.getItem(KEY) ?? '[]') as SchoolClass[];
+    const parsed = JSON.parse(localStorage.getItem(KEY) ?? '[]') as SchoolClass[];
+    let changed = false;
+    const migrated = parsed.map((schoolClass) => ({ ...schoolClass, students: schoolClass.students.map((student) => { if (student.token) return student; changed = true; return { ...student, token: randomToken(), active: student.active ?? true }; }) }));
+    if (changed) localStorage.setItem(KEY, JSON.stringify(migrated));
+    return migrated;
   } catch {
     return [];
   }
@@ -34,6 +42,16 @@ export function getStudent(studentId: string) {
       .find((student) => student.id === studentId) ?? null
   );
 }
+export function getStudentClass(studentId: string) {
+  return read().find((entry) => entry.students.some((student) => student.id === studentId)) ?? null;
+}
+export function getStudentByToken(token: string) {
+  for (const schoolClass of read()) {
+    const student = schoolClass.students.find((entry) => entry.token === token);
+    if (student) return { student, schoolClass };
+  }
+  return null;
+}
 export function parseStudents(text: string) {
   return text
     .split(/\r?\n/)
@@ -51,6 +69,8 @@ export function parseStudents(text: string) {
         ...(patronymic ? { patronymic } : {}),
         ...(email ? { email } : {}),
         code: id.slice(-8).toUpperCase(),
+        token: randomToken(),
+        active: true,
       };
     })
     .filter((student) => student.surname && student.name);

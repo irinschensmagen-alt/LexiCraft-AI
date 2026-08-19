@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ClassroomManager } from '../features/classroom/ClassroomManager';
 import { parseStudents, getClasses } from '../services/classroom-repository';
-import { parsePageRange } from '../services/lexicon-import/pdf-import';
+import { parsePageRange, rowsFromText, textItemsToLines } from '../services/lexicon-import/pdf-import';
 import { parsePlainList } from '../services/lexicon-import/parsers';
 import { userLibrary } from '../services/storage/user-library';
 import { applyLexicalCorrection, correctionFromItem, saveLexicalCorrection } from '../services/lexical-corrections';
@@ -19,6 +19,19 @@ describe('V6 end-to-end foundations', () => {
     expect(() => parsePageRange('31', 30)).toThrow(/от 1 до 30/);
   });
 
+  it('reconstructs PDF page lines before extracting lexical rows', () => {
+    const text = textItemsToLines([
+      { str: 'der Junge', transform: [1, 0, 0, 1, 10, 100] },
+      { str: '— мальчик', transform: [1, 0, 0, 1, 90, 100] },
+      { str: 'die Schule — школа', transform: [1, 0, 0, 1, 10, 80] },
+    ]);
+    expect(text).toBe('der Junge — мальчик\ndie Schule — школа');
+    expect(rowsFromText(text, 12)).toEqual([
+      expect.objectContaining({ german: 'Junge', article: 'der', russian: 'мальчик', sourcePage: 12 }),
+      expect.objectContaining({ german: 'Schule', article: 'die', russian: 'школа', sourcePage: 12 }),
+    ]);
+  });
+
   it('preserves articles, Umlaut and ß in pasted lexical data', () => {
     const result = parsePlainList(
       'der Apfel — яблоко\ndie Übung — упражнение\ndie Straße — улица',
@@ -26,10 +39,11 @@ describe('V6 end-to-end foundations', () => {
       'teacher.txt',
     );
     expect(result.items.map((item) => item.german)).toEqual([
-      'der Apfel',
-      'die Übung',
-      'die Straße',
+      'Apfel',
+      'Übung',
+      'Straße',
     ]);
+    expect(result.items.map((item) => item.article)).toEqual(['der', 'die', 'die']);
     expect(result.items.map((item) => item.russian)).toEqual([
       'яблоко',
       'упражнение',
@@ -46,7 +60,7 @@ describe('V6 end-to-end foundations', () => {
     await userLibrary.saveItems([{ ...item!, importStatus: 'verified' }]);
     await expect(userLibrary.getItems()).resolves.toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ german: 'das Mädchen' }),
+        expect.objectContaining({ german: 'Mädchen', article: 'das' }),
       ]),
     );
   });

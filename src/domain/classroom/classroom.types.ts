@@ -5,6 +5,8 @@ export interface StudentProfile {
   patronymic?: string;
   email?: string;
   code: string;
+  token?: string;
+  active?: boolean;
 }
 
 export interface SchoolClass {

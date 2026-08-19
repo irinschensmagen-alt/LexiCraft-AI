@@ -118,8 +118,16 @@ export function parsePlainList(
     .map(normalizeWhitespace)
     .filter((line) => line && !line.startsWith('#'))
     .map((line) => {
-      const [german, russian] = line.split(/\t|\s*(?:[;|]|—|–)\s*/, 2);
-      return { german, russian: russian ?? '' };
+      const [rawGerman = '', russian] = line.split(
+        /\t|\s+(?:—|–|-)\s+|\s*(?:[;|=])\s*/,
+        2,
+      );
+      const articleMatch = /^(der|die|das)\s+(.+)$/i.exec(rawGerman.trim());
+      return {
+        german: articleMatch?.[2] ?? rawGerman,
+        article: articleMatch?.[1]?.toLocaleLowerCase('de-DE') ?? '',
+        russian: russian ?? '',
+      };
     });
   return rowsToLexicon(rows, sourceId, sourceFile);
 }

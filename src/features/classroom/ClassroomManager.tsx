@@ -76,6 +76,12 @@ export function ClassroomManager() {
     if (!active || !window.confirm('Удалить ученика из класса?')) return;
     saveClass({ ...active, students: active.students.filter((entry) => entry.id !== studentId) });
   }
+  function resetStudentCode(studentId: string) {
+    if (!active || !window.confirm('Сбросить персональный код ученика? Старый код перестанет подходить для новых входов.')) return;
+    const token = Array.from(crypto.getRandomValues(new Uint8Array(18)), (value) => value.toString(16).padStart(2, '0')).join('');
+    const code = token.slice(-8).toUpperCase();
+    saveClass({ ...active, students: active.students.map((student) => student.id === studentId ? { ...student, token, code } : student) });
+  }
   return (
     <section className="results-screen">
       <div className="step-title">
@@ -87,6 +93,8 @@ export function ClassroomManager() {
           </p>
         </div>
       </div>
+      <p className="notice">Локальный демонстрационный режим. Данные доступны только в этом браузере. Для работы с других устройств необходим backend.</p>
+      <details className="settings-card teacher-guide" open><summary>Как работать с учениками</summary><h3>Вариант 1: удалённо</h3><ol><li>Создайте класс и добавьте учеников.</li><li>Создайте задание и назначьте его классу.</li><li>После Preview скопируйте индивидуальные ссылки или передайте общую ссылку и персональные коды.</li><li>Результаты появятся в разделе «Результаты и ошибки» только в online-версии с backend; local demo работает в одном браузере.</li></ol><h3>Вариант 2: по очереди на компьютере учителя</h3><ol><li>Опубликуйте назначенное классу задание.</li><li>Нажмите «Начать на этом устройстве» напротив ученика.</li><li>После отправки выберите следующего ученика.</li></ol></details>
       <section className="settings-card">
         <h2>Добавить класс</h2>
         <label className="field">
@@ -161,6 +169,7 @@ export function ClassroomManager() {
                 <li key={student.id}>
                   <span>{student.surname} {student.name} {student.patronymic ?? ''} · код {student.code}</span>
                   <button type="button" onClick={() => editStudent(student.id)}>Изменить</button>
+                  <button type="button" onClick={() => resetStudentCode(student.id)}>Сбросить код</button>
                   <button type="button" onClick={() => removeStudent(student.id)}>Удалить</button>
                 </li>
               ))}

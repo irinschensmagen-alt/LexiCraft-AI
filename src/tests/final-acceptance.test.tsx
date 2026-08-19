@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { beforeEach, describe, expect, it } from 'vitest';
 import { App } from '../app/App';
 import { getAssignments, getStudentResults } from '../services/runtime-repository';
+import { getClasses } from '../services/classroom-repository';
 
 describe('final local click-through acceptance', () => {
   beforeEach(() => {
@@ -45,7 +46,9 @@ describe('final local click-through acceptance', () => {
 
     history.pushState({}, '', `/student/assignment/${first.id}`);
     window.dispatchEvent(new PopStateEvent('popstate'));
-    fireEvent.change(await screen.findByLabelText('Ученик'), { target: { value: first.studentIds[0] } });
+    const firstStudent = getClasses()[0]!.students[0]!;
+    fireEvent.change(await screen.findByLabelText('Персональный код ученика'), { target: { value: firstStudent.code } });
+    fireEvent.click(screen.getByRole('button', { name: 'Подтвердить код' }));
     fireEvent.click(screen.getByRole('button', { name: 'Начать задание' }));
     fireEvent.click(screen.getByRole('button', { name: 'Завершить и отправить' }));
     expect(getStudentResults()).toHaveLength(1);
